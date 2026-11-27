@@ -24,6 +24,7 @@ import {
   minimumNote,
   moneyState,
   monthAccounts,
+  negroDue,
   negroOf,
   spanOf,
   standingOf,
@@ -44,7 +45,7 @@ import {
   paymentsNewestFirst,
   recordPhase,
 } from '../model/job-view.js';
-import { phaseOf } from '../model/phase.js';
+import { jobEnd, phaseOf } from '../model/phase.js';
 import { lastWayOf } from '../model/record.js';
 import { missing, parseDate, payKnown, todayISO } from '../offer.js';
 import { offers } from '../offers.js';
@@ -101,6 +102,7 @@ import {
  * @property {{ months: string[] } | null} nudge the months that have ended and wait to be closed, other than the one shown
  * @property {ReturnType<typeof claimContext> | null} claim once the job is over: the ladder and its texts
  * @property {ReturnType<typeof negroOf>} negro what paying en negro or without a contract meant, for either phase
+ * @property {boolean} negroFirst the job is ending or over with money to settle: the levers sit open under the result
  * @property {ReturnType<typeof talkContext> | null} talk under way with something unpaid: the summary to talk to the ganadero
  * @property {import('../model/settle.js').Paid | undefined} paid «Sí, todo» or «No se cobró nada» was said
  * @property {ReturnType<typeof cobradoOf>} cobrado what was cobrado, as every view reads it
@@ -328,6 +330,7 @@ export function recordContext(o, r) {
     ask: ui.ask,
     claim: phase === 'finished' ? claimContext(o, r, settled, standing, today, negro) : null,
     negro,
+    negroFirst: Boolean(negro) && negroDue({ phase, end: jobEnd(o, record), today, falta: standing.falta }),
     talk: phase === 'underway' ? talkContext(o, r, settled, standing, today, negro) : null,
     paid: record.paid,
     cobrado: cobradoOf(o, r, phase, standing),

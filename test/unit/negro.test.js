@@ -1,9 +1,10 @@
-// «Lo que supone cobrar sin declarar»: its figures follow the days the job really had. Run with `npm run test:unit`.
+// «Lo que supone cobrar sin declarar»: its figures follow the days the job really had, and the moment it is shown
+// first (ADR-0024 voice is checked in claim-text.test.js). Run with `npm run test:unit`.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
-import { negroOf } from '../../src/model/accounts.js';
+import { negroDue, negroOf } from '../../src/model/accounts.js';
 import { calc } from '../../src/model/calc.js';
 import { DEF_CFG } from '../../src/offer.js';
 import { ingestSaved } from '../../src/schema.js';
@@ -51,5 +52,20 @@ describe('negroOf follows the days of the job', () => {
   test('a job all on payroll has none', () => {
     const payroll = offers.find((o) => o.mine.name === 'Temporada E');
     assert.equal(negroOf(payroll, { months: {}, payments: [] }, AFTER, calc(payroll, ctx)), null);
+  });
+});
+
+describe('negroDue, the moment of use', () => {
+  const today = '2026-04-25';
+  test('under way: only when the end is today or within two days', () => {
+    assert.equal(negroDue({ phase: 'underway', end: '2026-04-25', today, falta: 0 }), true);
+    assert.equal(negroDue({ phase: 'underway', end: '2026-04-27', today, falta: 0 }), true);
+    assert.equal(negroDue({ phase: 'underway', end: '2026-04-28', today, falta: 0 }), false);
+    assert.equal(negroDue({ phase: 'underway', end: '', today, falta: 50 }), false);
+  });
+
+  test('finished: only with something missing', () => {
+    assert.equal(negroDue({ phase: 'finished', end: '2026-04-20', today, falta: 12 }), true);
+    assert.equal(negroDue({ phase: 'finished', end: '2026-04-20', today, falta: 0 }), false);
   });
 });

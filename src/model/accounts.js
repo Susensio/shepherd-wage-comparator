@@ -415,6 +415,17 @@ export function negroOf(offer, record, today, r) {
 }
 
 /**
+ * Whether the levers of «Lo que supone cobrar sin declarar» are needed now, so the ficha shows them open and first: a
+ * job under way whose end (`jobEnd`) is today or within the next two days, or a finished one with something still missing
+ * (Falta above 0: «Esperando cobro», «Por confirmar» or owed).
+ * @param {{ phase: 'underway' | 'finished', end: string, today: string, falta: number }} job `end`: `jobEnd`, '' where unknown
+ */
+export function negroDue({ phase, end, today, falta }) {
+  if (phase === 'finished') return falta > 0;
+  return end !== '' && daysBetween(today, end) <= 2;
+}
+
+/**
  * Why Corresponde is more than the pay agreed, where it is: the minimum the law and the convenio demand exceeds the
  * pay agreed, item by item (ADR-0004: the greater is owed per item). In net, one unit (per day, or per month), the
  * components of the minimum that apply and the items that fall short. Null where no item falls short. The figures are the

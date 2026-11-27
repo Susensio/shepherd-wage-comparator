@@ -48,7 +48,7 @@ test.describe('the ladder', () => {
   }) => {
     const fold = page.locator('details.negro');
     await expect(fold).toHaveCount(1);
-    await expect(fold).not.toHaveAttribute('open', '');
+    await expect(fold).toHaveAttribute('open', ''); // the job is over with money missing
     // Owed: the talk text keeps the lines, the fold is not inside the talk fold
     await expect(page.locator('details.step[data-step=talk] .negro')).toHaveCount(0);
     await expect(page.locator('details.step[data-step=talk] .claim-text')).toContainText(
@@ -62,7 +62,7 @@ test.describe('the ladder', () => {
     });
     await expect(page.locator('details.step[data-step=talk]')).toHaveCount(0);
     await expect(fold).toHaveCount(1);
-    await expect(fold).not.toHaveAttribute('open', '');
+    await expect(fold).not.toHaveAttribute('open', ''); // nothing missing: back to closed
     await fold.locator(':scope > summary').click();
     await expect(fold.locator('summary')).toHaveText('Lo que supone cobrar sin declarar');
     const rows = fold.locator('.rows .row');
@@ -648,5 +648,83 @@ test.describe('a job still within its deadline', () => {
     await expect(
       page.locator('#cards .ocard', { hasText: 'Puerto A, otra cuenta' }).locator('.oc-status'),
     ).toContainText(/hasta el \d+ \w+ 2027/);
+  });
+});
+
+// The moment of use: the last day of a job without a contract, or the job over with money to settle (job of 20 to 26
+// April 2026, without a contract)
+const NO_CONTRACT_G = 7;
+/** Whether the fold sits right under the result block (the yellow block of Cuentas, «Hasta hoy» under way). */
+const underResult = (page) =>
+  page.evaluate(() => {
+    const before = document.querySelector('details.negro').previousElementSibling;
+    return Boolean(before?.matches('.block, .result'));
+  });
+
+test.describe('the levers at the moment of use', () => {
+  test.describe('last day under way', () => {
+    test.use({ today: '2026-04-26' });
+    test('open and right under «Hasta hoy», before the days', async ({ page }) => {
+      await loadOffers(page, sample, NO_CONTRACT_G);
+      const fold = page.locator('details.negro');
+      await expect(fold).toHaveCount(1);
+      await expect(fold).toHaveAttribute('open', '');
+      await expect(fold.locator('.rows .row')).not.toHaveCount(0);
+      expect(await underResult(page)).toBe(true);
+      await expect(fold.locator('.hint').first()).toContainText('Según lo pactado');
+    });
+  });
+
+  test.describe('two days before the end', () => {
+    test.use({ today: '2026-04-24' });
+    test('open', async ({ page }) => {
+      await loadOffers(page, sample, NO_CONTRACT_G);
+      await expect(page.locator('details.negro')).toHaveAttribute('open', '');
+    });
+  });
+
+  test.describe('three days before the end', () => {
+    test.use({ today: '2026-04-23' });
+    test('closed', async ({ page }) => {
+      await loadOffers(page, sample, NO_CONTRACT_G);
+      const fold = page.locator('details.negro');
+      await expect(fold).toHaveCount(1);
+      await expect(fold).not.toHaveAttribute('open', '');
+    });
+  });
+
+  test.describe('finished, nothing recorded and no answer yet', () => {
+    test.use({ today: '2026-05-10' });
+    test('open, beside «¿Se cobró este trabajo?»', async ({ page }) => {
+      await loadOffers(page, sample, NO_CONTRACT_G);
+      await expect(page.getByText('¿Se cobró este trabajo?')).toBeVisible();
+      await expect(page.locator('details.negro')).toHaveAttribute('open', '');
+    });
+  });
+
+  test.describe('finished', () => {
+    test.use({ today: '2026-05-10' });
+    test('open under the result while money is missing, closed once settled', async ({ page }) => {
+      await loadOffers(page, sample, NO_CONTRACT_G);
+      await addPayments(page, [{ date: '2026-04-27', amount: 100, via: 'cash' }]);
+      const fold = page.locator('details.negro');
+      await expect(fold).toHaveAttribute('open', '');
+      expect(await underResult(page)).toBe(true);
+      // «Esperando cobro», then «Por confirmar» goes with it: both leave it open
+      await page.evaluate(async () => {
+        const { offers } = await import('./src/offers.js');
+        offers.expectPayment(app.active(), '2026-05-20');
+        app.select(app.active().id);
+      });
+      await expect(page.getByText('Esperando')).not.toHaveCount(0);
+      await expect(fold).toHaveAttribute('open', '');
+      await page.evaluate(async () => {
+        const { offers } = await import('./src/offers.js');
+        offers.setPaid(app.active(), 'asAgreed');
+        app.select(app.active().id);
+      });
+      await expect(fold).toHaveCount(1);
+      await expect(fold).not.toHaveAttribute('open', '');
+    });
   });
 });

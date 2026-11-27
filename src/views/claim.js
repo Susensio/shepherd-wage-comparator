@@ -53,12 +53,14 @@ function textCard(kind, text, canShare) {
 
 /**
  * «Lo que supone cobrar sin declarar»: a fold of the ficha for a job worked with cash or without a contract, to show the
- * ganadero; money owed or not. A small ledger, «Copiar» in the title bar. Closed.
+ * ganadero; money owed or not. A small ledger, «Copiar» in the title bar. Closed, unless the job is ending or over with
+ * money to settle (`open`).
  * @param {ReturnType<typeof import('../model/accounts.js').negroOf>} negro
+ * @param {boolean} open
  */
-export function negroFold(negro) {
+export function negroFold(negro, open) {
   if (!negro) return nothing;
-  return html`<details class="plg negro" data-fold="negro"><summary>${NEGRO_TITLE}<button type="button" class="copybtn" data-action="copyNegro" aria-label="Copiar ${NEGRO_TITLE.toLowerCase()}" title="Copiar">${COPY_ICON}</button></summary>
+  return html`<details class="plg negro" ?open=${open}><summary>${NEGRO_TITLE}<button type="button" class="copybtn" data-action="copyNegro" aria-label="Copiar ${NEGRO_TITLE.toLowerCase()}" title="Copiar">${COPY_ICON}</button></summary>
     <div class="rows">${negroRows(negro).map((x) => row(x.label, x.value))}</div>
     <p class="hint">${NEGRO_BASIS[negro.basis]}. ${NEGRO_HINT}</p>
     <p class="hint copy-msg" role="status"></p></details>`;

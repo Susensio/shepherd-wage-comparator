@@ -5,6 +5,7 @@ import { joinAnd } from '../format.js';
 import { missing } from '../offer.js';
 import { CONDITION_STEPS, STEP_OF_MISSING } from '../steps.js';
 import { MISSING_TEXT, summaries } from '../text.js';
+import { negroFold } from './claim.js';
 import { paidQuestion, realPeriod, recordView } from './record.js';
 import { resultParts } from './result.js';
 import { endLine, endQuestion } from './transitions.js';
@@ -69,7 +70,7 @@ export function fichaView(o, r, places, record = null) {
       : nothing;
   // A job finished with nothing recorded leads with what the offer said, and asks only whether it was paid
   if (record?.bare)
-    return html`${conditions}${endQuestion(record.cards, record.today)}${endLine(record.record)}${realPeriod(record)}${paidQuestion(record)}${head}${finishedAnalysis}`;
+    return html`${conditions}${endQuestion(record.cards, record.today)}${endLine(record.record)}${realPeriod(record)}${paidQuestion(record)}${negroFold(record.negro, record.negroFirst)}${head}${finishedAnalysis}`;
   return html`${conditions}
     ${record ? recordView(record) : head}
     ${record?.phase === 'finished' && sections ? referenceFold(head, sections) : record && sections ? closedAnalysis(head, sections) : analysisTitle}`;

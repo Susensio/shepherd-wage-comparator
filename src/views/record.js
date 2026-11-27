@@ -244,9 +244,10 @@ function registro(c, questions) {
       ${notes(c, { over: ' hasta hoy' })}
       ${minimumLine(c.minimum)}
     </div>
+    ${c.negroFirst ? negroFold(c.negro, true) : nothing}
     ${c.nudge ? html`<div class="nudge"><span>${nudgeText(c.nudge.months)}</span><button type="button" class="linkbtn" data-action="openRegistro" data-key=${c.nudge.months[0]}>Abrir${c.nudge.months.length > 1 ? ` ${monthName(c.nudge.months[0])}` : ''}</button></div>` : nothing}
     ${notStarted ? nothing : questions}
-    ${negroFold(c.negro)}
+    ${c.negroFirst ? nothing : negroFold(c.negro, false)}
     ${showCobros(c) ? cobrosView(c) : nothing}
     ${daysRow(c)}
     ${underwayTalk(c.talk)}`;
@@ -514,10 +515,11 @@ function cuentas(c, questions) {
   const unanswered = !c.payments.length && !c.paid && (!c.recording || c.ask?.type === 'paidNone');
   return html`<h2 class="mode small">Cuentas${net(c)}</h2>
     ${result(c)}
+    ${c.negroFirst ? negroFold(c.negro, true) : nothing}
     ${questions}
     ${unanswered ? paidQuestion(c) : nothing}
     ${expectationView(c)}
-    ${negroFold(c.negro)}
+    ${c.negroFirst ? nothing : negroFold(c.negro, false)}
     ${showCobros(c) ? cobrosView(c) : nothing}
     ${daysRow(c)}
     ${balanceBlock(c)}
