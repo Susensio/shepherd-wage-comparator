@@ -368,25 +368,33 @@ describe('the months of «Plazos» are in whole euros that add up to Falta, as t
   });
 });
 
-describe('«Lo que supuso el negro»', () => {
+describe('«Lo que supone cobrar sin declarar»', () => {
   const byName = (name) => worked.find((o) => o.mine.name === name);
 
-  test('a job with cash or without a contract says what the ganadero saved and the paro not generated, in the summary', () => {
+  test('a job with cash or without a contract says what the ganadero does not pay and the paro not generated, in the summary', () => {
     for (const name of ['Puerto A, otra cuenta', 'Sin contrato D']) {
       const c = contextOf(byName(name), 300);
       const text = employerSummaryText(c);
       const negro = negroOf(c.r);
       assert.ok(negro && negro.saved > 0, name);
-      assert.ok(text.includes('Lo que supuso el negro:'), name);
-      assert.ok(text.includes(`El ganadero se ahorró unos ${fE(negro.saved, 0)} de Seguridad Social.`), name);
-      assert.ok(text.indexOf('Lo que supuso el negro') < text.indexOf('¿Cuándo se puede pagar?'), name);
-      for (const line of negroLines(negro)) assert.ok(!/\b(tú|perdiste|tu|tus)\b/i.test(line), line);
+      assert.ok(text.includes('Lo que supone cobrar sin declarar:'), name);
+      assert.ok(text.includes(`Seguridad Social que no paga el ganadero: ${fE(negro.saved, 0)}`), name);
+      assert.ok(text.indexOf('Lo que supone cobrar sin declarar') < text.indexOf('¿Cuándo se puede pagar?'), name);
+      for (const line of negroLines(negro))
+        assert.ok(!/\b(tú|perdiste|tu|tus|ahorró|dejaron)\b|el negro/i.test(line), line);
     }
+  });
+
+  test('the paro line says days and euros, and is left out under a day', () => {
+    const c = contextOf(byName('Sin contrato D'), 300);
+    const negro = negroOf(c.r);
+    assert.ok(negroLines(negro).some((line) => /^Paro sin generar: \d+ días? · /.test(line)));
+    assert.ok(!negroLines({ ...negro, paroDays: 0, paroEuros: 0 }).some((line) => line.startsWith('Paro')));
   });
 
   test('a job all on payroll has nothing of it', () => {
     const c = contextOf(byName('Temporada E'), 300);
     assert.equal(negroOf(c.r), null);
-    assert.ok(!employerSummaryText(c).includes('Lo que supuso el negro'));
+    assert.ok(!employerSummaryText(c).includes('Lo que supone cobrar sin declarar'));
   });
 });

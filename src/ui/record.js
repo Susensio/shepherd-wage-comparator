@@ -767,7 +767,7 @@ export const recordActions = {
         msg.textContent = '';
       }, 2000);
   },
-  /** «Copiar» on «Lo que supuso el negro»: its lines as plain text. */
+  /** «Copiar» on «Lo que supone cobrar sin declarar»: its lines as plain text. */
   async copyNegro(b) {
     const o = active();
     const negro = recordContext(o, calcOffer(o))?.negro;

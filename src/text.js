@@ -442,8 +442,8 @@ export function leversOf(r) {
   const paroLost = isWorthCounting(lost.euros);
   /** @type {[string, string][]} */
   const noCotiza = [];
-  if (paroLost) noCotiza.push(['Paro', `unos ${fE(lost.euros)} menos`]);
-  noCotiza.push(['Cotización', 'no cuenta para la jubilación ni la baja']);
+  if (paroLost) noCotiza.push(['Paro', `unos ${fE(lost.euros)} sin generar`]);
+  noCotiza.push(['Cotización', 'no cuenta para la jubilación ni para una baja']);
   /** @type {{id: string, title: string, employer: number, shepherd: [string, string][], estimate: boolean, proposal: string}[]} */
   const levers = [];
   if (isWorthCounting(s.cash))
@@ -463,7 +463,7 @@ export function leversOf(r) {
             employer: s.cash,
             shepherd: noCotiza,
             estimate: false,
-            proposal: `Van ${fE(r.cash.total)} en negro ${over}. Pasarlos a nómina costaría unos ${fE(s.cash)} de Seguridad Social, y contarían para ${paroLost ? `el paro (unos ${fE(lost.euros)} más), ` : ''}la jubilación y la baja.`,
+            proposal: `Se pagan ${fE(r.cash.total)} en negro ${over}. Pasarlos a nómina costaría unos ${fE(s.cash)} de Seguridad Social, y contarían para ${paroLost ? `el paro (unos ${fE(lost.euros)} más), ` : ''}la jubilación y la baja.`,
           },
     );
   if (isWorthCounting(s.days))

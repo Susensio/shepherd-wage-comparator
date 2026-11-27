@@ -43,7 +43,7 @@ test.describe('the ladder', () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(shown);
   });
 
-  test('«Lo que supuso el negro» is its own closed fold on the ficha, paid or not, and absent where all went on payroll', async ({
+  test('«Lo que supone cobrar sin declarar» is its own closed fold on the ficha, paid or not, and absent where all went on payroll', async ({
     page,
   }) => {
     const fold = page.locator('details.negro');
@@ -51,7 +51,9 @@ test.describe('the ladder', () => {
     await expect(fold).not.toHaveAttribute('open', '');
     // Owed: the talk text keeps the lines, the fold is not inside the talk fold
     await expect(page.locator('details.step[data-step=talk] .negro')).toHaveCount(0);
-    await expect(page.locator('details.step[data-step=talk] .claim-text')).toContainText('Lo que supuso el negro:');
+    await expect(page.locator('details.step[data-step=talk] .claim-text')).toContainText(
+      'Lo que supone cobrar sin declarar:',
+    );
     // Paid in full: the talk fold goes, this one stays
     await page.evaluate(async () => {
       const { offers } = await import('./src/offers.js');
@@ -62,18 +64,22 @@ test.describe('the ladder', () => {
     await expect(fold).toHaveCount(1);
     await expect(fold).not.toHaveAttribute('open', '');
     await fold.locator(':scope > summary').click();
-    await expect(fold.locator('summary')).toHaveText('Lo que supuso el negro');
-    await expect(fold).toContainText('El ganadero se ahorró unos');
-    await expect(fold).toContainText('de Seguridad Social.');
+    await expect(fold.locator('summary')).toHaveText('Lo que supone cobrar sin declarar');
+    await expect(fold).toContainText('Seguridad Social que no paga el ganadero:');
     await expect(fold).toContainText('Según lo pactado');
+    await expect(fold).not.toContainText('ahorró');
     await fold.locator('[data-action=copyNegro]').click();
     await expect(fold.locator('.copy-msg')).toHaveText('Texto copiado.');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('El ganadero se ahorró unos');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+      'Seguridad Social que no paga el ganadero:',
+    );
     // Nothing of it for a job all on payroll
     await loadOffers(page, sample, 5);
     await addPayments(page, [{ date: '2026-06-05', amount: 100, via: 'payroll' }]);
     await expect(page.locator('details.negro')).toHaveCount(0);
-    await expect(page.locator('details.step[data-step=talk] .claim-text')).not.toContainText('Lo que supuso el negro');
+    await expect(page.locator('details.step[data-step=talk] .claim-text')).not.toContainText(
+      'Lo que supone cobrar sin declarar',
+    );
   });
 
   test('without the share sheet there is no «Compartir»; with it, the text goes to it', async ({ page }) => {

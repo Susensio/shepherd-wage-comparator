@@ -102,17 +102,21 @@ const cobrosLines = (payments) =>
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((p) => `· ${fIso(p.date)}: ${fSumE(p.amount)} ${WAY[p.via]}${p.note ? ` (${p.note})` : ''}`);
 
-/** The title of what paying en negro meant, in the page and in the summary. */
-export const NEGRO_TITLE = 'Lo que supuso el negro';
+/** The title of what paying en negro or without a contract meant, in the page and in the summary. */
+export const NEGRO_TITLE = 'Lo que supone cobrar sin declarar';
+
+/** What not declaring does not give the shepherd, said under the lines. */
+export const NEGRO_HINT = 'Lo cobrado sin declarar tampoco cuenta para la jubilación ni para una baja.';
 
 /**
- * The lines of «Lo que supuso el negro», impersonal: what the ganadero saved and the paro not generated.
+ * The lines of «Lo que supone cobrar sin declarar», impersonal: the Social Security the ganadero does not pay and the
+ * paro not generated.
  * @param {NonNullable<ReturnType<typeof negroOf>>} n
  */
 export const negroLines = (n) => [
-  `El ganadero se ahorró unos ${fE(n.saved, 0)} de Seguridad Social.`,
+  `Seguridad Social que no paga el ganadero: ${fE(n.saved, 0)}`,
   ...(n.paroDays > 0
-    ? [`Se dejaron de generar ${n.paroDays} ${n.paroDays === 1 ? 'día' : 'días'} de paro, unos ${fE(n.paroEuros, 0)}.`]
+    ? [`Paro sin generar: ${n.paroDays} ${n.paroDays === 1 ? 'día' : 'días'} · ${fE(n.paroEuros, 0)}`]
     : []),
 ];
 

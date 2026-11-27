@@ -32,15 +32,15 @@ test('«Para negociar»: en negro as a lever with both sides, and what it means 
   await expect(cash.locator('.lever-t')).toHaveText('En negro');
   await expect(cash.locator('.save')).toContainText(/[\d.]+\s€/); // what the ganadero saves
   await expect(cash.locator('.save small')).toHaveText('en todo el contrato'); // over what time
-  await expect(cash).toContainText('no cuenta para la jubilación ni la baja'); // the paro is already at its maximum
+  await expect(cash).toContainText('no cuenta para la jubilación ni para una baja'); // the paro is already at its maximum
 
   await loadOffers(page, sample, OFFER.campanaB);
-  await expect(cash).toContainText(/Paro unos 30\s€ menos/);
+  await expect(cash).toContainText(/Paro unos 30\s€ sin generar/);
 
   await loadOffers(page, sample, OFFER.sinContratoD);
   await expect(cash.locator('.lever-t')).toHaveText('Sin contrato');
   await expect(cash.locator('.save small')).toContainText('en todo el trabajo'); // no contract: it says the job
-  await expect(cash).toContainText(/Paro unos 552\s€ menos/);
+  await expect(cash).toContainText(/Paro unos 552\s€ sin generar/);
 });
 
 test('«Para negociar»: with no duration, what the ganadero saves is said per month', async ({ page }) => {
@@ -60,7 +60,7 @@ test('The copy icon of a lever copies the neutral text of a lever, impersonal', 
   await lever.getByRole('button', { name: /Copiar texto para hablarlo/ }).click();
   await expect(lever.locator('.copy-msg')).toHaveText('Texto copiado.');
   const text = await page.evaluate(() => navigator.clipboard.readText());
-  expect(text).toMatch(/^Van .* en negro .*\. Pasarlos a nómina costaría unos .* de Seguridad Social/);
+  expect(text).toMatch(/^Se pagan .* en negro .*\. Pasarlos a nómina costaría unos .* de Seguridad Social/);
 });
 
 test('«Condiciones» is the first block, under the name, one row that opens the four and hides its own line', async ({
