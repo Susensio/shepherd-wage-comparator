@@ -108,21 +108,31 @@ export const NEGRO_TITLE = 'Lo que supone cobrar sin declarar';
 /** What the figures of «Lo que supone cobrar sin declarar» are counted on, by `negroOf`'s `basis`. */
 export const NEGRO_BASIS = { worked: 'Con los días trabajados', agreed: 'Según lo pactado' };
 
-/** What not declaring does not give the shepherd, said under the lines. */
+/** What not declaring does not give the shepherd, said under the rows of the fold. */
 export const NEGRO_HINT = 'Lo cobrado sin declarar tampoco cuenta para la jubilación ni para una baja.';
 
 /**
- * The lines of «Lo que supone cobrar sin declarar», impersonal: the Social Security the ganadero does not pay and the
- * paro not generated, ending with what they are counted on.
+ * The rows of «Lo que supone cobrar sin declarar»: the Social Security the ganadero does not pay and the paro not generated.
+ * @param {NonNullable<ReturnType<typeof import('./model/accounts.js').negroOf>>} n
+ * @returns {{ label: string, value: string }[]}
+ */
+export const negroRows = (n) => [
+  { label: 'Seguridad Social que no paga el ganadero', value: fE(n.saved, 0) },
+  ...(n.paroDays > 0
+    ? [
+        {
+          label: 'Paro sin generar',
+          value: `${n.paroDays} ${n.paroDays === 1 ? 'día' : 'días'} · ${fE(n.paroEuros, 0)}`,
+        },
+      ]
+    : []),
+];
+
+/**
+ * The same as plain text lines, ending with what they are counted on.
  * @param {NonNullable<ReturnType<typeof import('./model/accounts.js').negroOf>>} n
  */
-export const negroLines = (n) => [
-  `Seguridad Social que no paga el ganadero: ${fE(n.saved, 0)}`,
-  ...(n.paroDays > 0
-    ? [`Paro sin generar: ${n.paroDays} ${n.paroDays === 1 ? 'día' : 'días'} · ${fE(n.paroEuros, 0)}`]
-    : []),
-  `${NEGRO_BASIS[n.basis]}.`,
-];
+export const negroLines = (n) => [...negroRows(n).map((x) => `${x.label}: ${x.value}`), `${NEGRO_BASIS[n.basis]}.`];
 
 /**
  * «Resumen para el ganadero»: what the job came to and what is still missing, in net, by month and item, for talking

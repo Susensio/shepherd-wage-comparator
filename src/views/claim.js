@@ -6,7 +6,7 @@
  */
 
 import { html, nothing } from 'lit-html';
-import { NEGRO_BASIS, NEGRO_HINT, NEGRO_TITLE, negroLines } from '../claim-text.js';
+import { NEGRO_BASIS, NEGRO_HINT, NEGRO_TITLE, negroRows } from '../claim-text.js';
 import { fDate, fE } from '../format.js';
 import { citeOf, LAW, SOURCES } from '../law.js';
 import { daysBetween } from '../model/days.js';
@@ -52,18 +52,15 @@ function textCard(kind, text, canShare) {
 }
 
 /**
- * «Lo que supone cobrar sin declarar»: a closed fold of the ficha for a job worked with cash or without a contract, to show the
- * ganadero; money owed or not. «Copiar» copies its lines.
+ * «Lo que supone cobrar sin declarar»: a fold of the ficha for a job worked with cash or without a contract, to show the
+ * ganadero; money owed or not. A small ledger, «Copiar» in the title bar. Closed.
  * @param {ReturnType<typeof import('../model/accounts.js').negroOf>} negro
  */
 export function negroFold(negro) {
   if (!negro) return nothing;
-  return html`<details class="plg negro" data-fold="negro"><summary>${NEGRO_TITLE}</summary>
-    <ul>${negroLines(negro)
-      .slice(0, -1)
-      .map((line) => html`<li>${line}</li>`)}</ul>
+  return html`<details class="plg negro" data-fold="negro"><summary>${NEGRO_TITLE}<button type="button" class="copybtn" data-action="copyNegro" aria-label="Copiar ${NEGRO_TITLE.toLowerCase()}" title="Copiar">${COPY_ICON}</button></summary>
+    <div class="rows">${negroRows(negro).map((x) => row(x.label, x.value))}</div>
     <p class="hint">${NEGRO_BASIS[negro.basis]}. ${NEGRO_HINT}</p>
-    <div class="actions"><button type="button" class="copybtn" data-action="copyNegro" aria-label="Copiar ${NEGRO_TITLE.toLowerCase()}" title="Copiar">${COPY_ICON}</button></div>
     <p class="hint copy-msg" role="status"></p></details>`;
 }
 

@@ -439,6 +439,11 @@ function onSummaryClick(e) {
   const summary = /** @type {Element} */ (e.target).closest('summary');
   const details = summary?.parentElement;
   if (!(details instanceof HTMLDetailsElement) || summary !== details.querySelector(':scope > summary')) return;
+  // A button in the title (the copy buttons) acts on its own: the fold does not toggle
+  if (/** @type {Element} */ (e.target).closest('summary [data-action]')) {
+    e.preventDefault();
+    return;
+  }
   // In Ajustes the sections are always open: their title does not fold
   if (details.classList.contains('fixed')) {
     e.preventDefault();

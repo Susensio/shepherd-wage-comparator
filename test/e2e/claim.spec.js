@@ -43,7 +43,7 @@ test.describe('the ladder', () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(shown);
   });
 
-  test('«Lo que supone cobrar sin declarar» is its own closed fold on the ficha, paid or not, and absent where all went on payroll', async ({
+  test('«Lo que supone cobrar sin declarar» is its own fold of the ficha, a ledger with Copiar, paid or not, and absent where all went on payroll', async ({
     page,
   }) => {
     const fold = page.locator('details.negro');
@@ -65,14 +65,18 @@ test.describe('the ladder', () => {
     await expect(fold).not.toHaveAttribute('open', '');
     await fold.locator(':scope > summary').click();
     await expect(fold.locator('summary')).toHaveText('Lo que supone cobrar sin declarar');
-    await expect(fold).toContainText('Seguridad Social que no paga el ganadero:');
-    await expect(fold).toContainText('Según lo pactado');
+    const rows = fold.locator('.rows .row');
+    await expect(rows.first()).toContainText('Seguridad Social que no paga el ganadero');
+    await expect(rows.first().locator(':scope > :last-child')).toHaveText(/^[\d.]+\s€$/);
+    await expect(fold.locator('.hint').first()).toHaveText(
+      'Según lo pactado. Lo cobrado sin declarar tampoco cuenta para la jubilación ni para una baja.',
+    );
     await expect(fold).not.toContainText('ahorró');
     await fold.locator('[data-action=copyNegro]').click();
     await expect(fold.locator('.copy-msg')).toHaveText('Texto copiado.');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-      'Seguridad Social que no paga el ganadero:',
-    );
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toMatch(/^Seguridad Social que no paga el ganadero: [\d.]+\s€\n/);
+    expect(copied).toMatch(/\nSegún lo pactado\.$/);
     // Nothing of it for a job all on payroll
     await loadOffers(page, sample, 5);
     await addPayments(page, [{ date: '2026-06-05', amount: 100, via: 'payroll' }]);
