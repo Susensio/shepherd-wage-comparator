@@ -845,3 +845,44 @@ test('the agreed minimum, casual: the monthly minimum with its extra pays prorat
   near(x.totals.items.salary.minimum, r.min.salary, 'the floor stays the casual one', 0.01);
   assert.equal(x.totals.items.salary.shortfall, 0);
 });
+
+// `worked` of a job whose real end differs from the offer's: the days really worked, none counted twice
+test('a job ended late inside the offer’s last month counts each day once', () => {
+  const offer = perDay({ duration: 7 }); // 1–7 Jan, no days off
+  const x = settleOf(offer, { end: { how: 'agreed', date: '2026-01-10' } });
+  assert.equal(x.rows.length, 1);
+  assert.equal(x.rows[0].worked, 10);
+  assert.equal(x.rows[0].items.salary.agreed + x.rows[0].items.overnight.agreed, 1000);
+  // A day marked libre inside the extension is not worked; a day marked worked inside the offer stays worked
+  const marked = settleOf(offer, {
+    months: { '2026-01': { days: { '08': 'off' } } },
+    end: { how: 'agreed', date: '2026-01-10' },
+  });
+  assert.equal(marked.rows[0].worked, 9);
+});
+
+test('a job ended late across a month boundary counts each day once', () => {
+  const offer = perDay({ duration: 59 }); // 1 Jan to 28 Feb
+  const x = settleOf(offer, { end: { how: 'agreed', date: '2026-03-03' } });
+  assert.deepEqual(
+    x.rows.map((row) => row.worked),
+    [31, 28, 3],
+  );
+  const late = settleOf(offer, { end: { how: 'agreed', date: '2026-02-28' } });
+  assert.equal(late.rows[1].worked, 28);
+  // The offer's last month extended into the next one
+  const y = settleOf(perDay({ duration: 45 }), { end: { how: 'agreed', date: '2026-03-05' } }); // offer ends 14 Feb
+  assert.deepEqual(
+    y.rows.map((row) => row.worked),
+    [31, 28, 5],
+  );
+});
+
+test('a job ended early counts only the days up to its end', () => {
+  const offer = perDay({ duration: 59 });
+  const x = settleOf(offer, { end: { how: 'agreed', date: '2026-02-10' } });
+  assert.deepEqual(
+    x.rows.map((row) => row.worked),
+    [31, 10],
+  );
+});

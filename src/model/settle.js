@@ -194,12 +194,18 @@ export function settle(offer, record, today, r) {
     // (an extension month has no offer to follow: its days default to libre)
     const open = closed || share.extension || share.days <= 0 ? 0 : (share.days - touched) / share.days;
     const w = share.weight;
+    // The pattern covers the offer's own days only: a day after its end is worked or not by the marks (`statedWork`)
+    const patternTo = offerEnd && share.to > offerEnd ? offerEnd : share.to;
+    const followedDays = Math.max(
+      0,
+      daysInclusive(share.from, patternTo) - monthFacts(entry, share.from, patternTo).touched,
+    );
     // The days still following the offer are worked as the offer's pattern says: its days worked over its calendar days,
     // so a month of 28 days has 28 days' worth, as the calendar shows (the average month of an offer without an end
     // keeps the share)
     const followed = openEnded
       ? open * time.daysWorked * w
-      : (share.days - touched) * (closed || share.extension || share.days <= 0 ? 0 : workPattern);
+      : followedDays * (closed || share.extension || share.days <= 0 ? 0 : workPattern);
     // Days after the offer's end up to an end said later are worked unless marked otherwise (as the calendar shows them)
     const offerEndIso = offerEnd ? isoOf(offerEnd) : '';
     const statedWork =
