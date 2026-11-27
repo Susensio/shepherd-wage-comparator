@@ -6,7 +6,7 @@
  */
 
 import { html, nothing } from 'lit-html';
-import { NEGRO_HINT, NEGRO_TITLE, negroLines } from '../claim-text.js';
+import { NEGRO_BASIS, NEGRO_HINT, NEGRO_TITLE, negroLines } from '../claim-text.js';
 import { fDate, fE } from '../format.js';
 import { citeOf, LAW, SOURCES } from '../law.js';
 import { daysBetween } from '../model/days.js';
@@ -59,8 +59,10 @@ function textCard(kind, text, canShare) {
 export function negroFold(negro) {
   if (!negro) return nothing;
   return html`<details class="plg negro" data-fold="negro"><summary>${NEGRO_TITLE}</summary>
-    <ul>${negroLines(negro).map((line) => html`<li>${line}</li>`)}</ul>
-    <p class="hint">Según lo pactado. ${NEGRO_HINT}</p>
+    <ul>${negroLines(negro)
+      .slice(0, -1)
+      .map((line) => html`<li>${line}</li>`)}</ul>
+    <p class="hint">${NEGRO_BASIS[negro.basis]}. ${NEGRO_HINT}</p>
     <div class="actions"><button type="button" class="copybtn" data-action="copyNegro" aria-label="Copiar ${NEGRO_TITLE.toLowerCase()}" title="Copiar">${COPY_ICON}</button></div>
     <p class="hint copy-msg" role="status"></p></details>`;
 }

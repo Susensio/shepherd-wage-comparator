@@ -6,6 +6,7 @@
 import { isWorthCounting } from '../format.js';
 import { cents, spreadTo, sum } from '../ledger.js';
 import { daysBetween, monthSpan } from './days.js';
+import { jobEnd } from './phase.js';
 import { countsOf, defaultMarks, marksOf } from './record.js';
 import { ITEMS, netOfItem, netOfRow, settle } from './settle.js';
 
@@ -368,18 +369,49 @@ export function balanceOf(offer, record, settled, r) {
   };
 }
 
+/** The days marked as worked in a month of the job, as its calendar shows them. */
+const workMarks = (offer, record, row) =>
+  row.days > 0
+    ? marksOf(offer, record, { key: row.month, from: row.from, to: row.to }).filter((m) => m.kind === 'work').length
+    : 0;
+
 /**
- * What paying en negro or without a contract meant, for the talk with the ganadero: the Social Security he saved and the
- * paro that was not generated, as the offer's analysis has them (the real payslip is not recorded). Null where the job had
- * neither cash nor a missing contract, or the saving is nothing.
- * @param {{ noContract?: boolean, cash: { total: number }, savings: { cash: number }, unemployment: { lost: { days: number, euros: number } } }} r the offer's figures
- * @returns {{ saved: number, paroDays: number, paroEuros: number } | null}
+ * What paying en negro or without a contract meant, for the talk with the ganadero: the Social Security the ganadero did
+ * not pay and the paro not generated. The offer's analysis (`r.savings.cash`, `r.unemployment.lost`) is over the offer's
+ * days; where the record holds days, or the job ends otherwise than the offer says, the figures follow the days the job
+ * really had, in proportion (`basis` `worked`); else they are the offer's (`agreed`). Null where the job had neither cash
+ * nor a missing contract, or the saving is nothing.
+ * @param {{ id?: string, terms: object, mine: object }} offer
+ * @param {import('./settle.js').OfferRecord | undefined} record
+ * @param {string} today ISO date
+ * @param {Parameters<typeof settle>[3] & { noContract?: boolean, cash: { total: number }, savings: { cash: number }, unemployment: { lost: { days: number, euros: number } }, time: { daysWorked: number } }} r the offer's figures
+ * @returns {{ saved: number, paroDays: number, paroEuros: number, basis: 'worked' | 'agreed' } | null}
  */
-export function negroOf(r) {
+export function negroOf(offer, record, today, r) {
   if (!(r.noContract || r.cash.total > 0.5) || !isWorthCounting(r.savings.cash)) return null;
-  const { days, euros } = r.unemployment.lost;
-  const paro = Math.round(days) >= 1 && isWorthCounting(euros);
-  return { saved: r.savings.cash, paroDays: paro ? Math.round(days) : 0, paroEuros: paro ? euros : 0 };
+  // Settled through the job's own end, so a month in progress counts whole. The days are the marks of the calendar,
+  // counted for the record and for the offer alone, and their difference moves the offer's days: the rows' `worked`
+  // would count an extension inside the offer's last month twice.
+  const end = jobEnd(offer, record);
+  const through = end > today ? end : today;
+  const settled = settle(offer, record, through, r);
+  const recorded = Object.keys(record?.months ?? {}).length > 0 || settled.job.differs;
+  const marked = (list, rec) => sum(list.rows.map((row) => workMarks(offer, rec, row)));
+  const days = settled.job.offerTo
+    ? r.time.daysWorked + marked(settled, record) - marked(settle(offer, undefined, through, r), undefined)
+    : marked(settled, record);
+  const scale = recorded && r.time.daysWorked > 0 ? Math.max(0, days) / r.time.daysWorked : 1;
+  const saved = r.savings.cash * scale;
+  if (!isWorthCounting(saved)) return null;
+  const { days: lostDays, euros } = r.unemployment.lost;
+  const paroDays = Math.round(lostDays * scale);
+  const paro = paroDays >= 1 && isWorthCounting(euros * scale);
+  return {
+    saved,
+    paroDays: paro ? paroDays : 0,
+    paroEuros: paro ? euros * scale : 0,
+    basis: recorded ? 'worked' : 'agreed',
+  };
 }
 
 /**

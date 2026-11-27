@@ -47,6 +47,7 @@ function contextOf(o, amount) {
     standing,
     record,
     parties: PARTIES,
+    negro: negroOf(o, record, TODAY, r),
     today: TODAY,
     payBy: defaultPayBy(TODAY),
     netFactor: r.netFactor,
@@ -375,10 +376,11 @@ describe('«Lo que supone cobrar sin declarar»', () => {
     for (const name of ['Puerto A, otra cuenta', 'Sin contrato D']) {
       const c = contextOf(byName(name), 300);
       const text = employerSummaryText(c);
-      const negro = negroOf(c.r);
+      const negro = c.negro;
       assert.ok(negro && negro.saved > 0, name);
       assert.ok(text.includes('Lo que supone cobrar sin declarar:'), name);
       assert.ok(text.includes(`Seguridad Social que no paga el ganadero: ${fE(negro.saved, 0)}`), name);
+      assert.ok(text.includes('Según lo pactado.'), name);
       assert.ok(text.indexOf('Lo que supone cobrar sin declarar') < text.indexOf('¿Cuándo se puede pagar?'), name);
       for (const line of negroLines(negro))
         assert.ok(!/\b(tú|perdiste|tu|tus|ahorró|dejaron)\b|el negro/i.test(line), line);
@@ -387,14 +389,14 @@ describe('«Lo que supone cobrar sin declarar»', () => {
 
   test('the paro line says days and euros, and is left out under a day', () => {
     const c = contextOf(byName('Sin contrato D'), 300);
-    const negro = negroOf(c.r);
+    const negro = c.negro;
     assert.ok(negroLines(negro).some((line) => /^Paro sin generar: \d+ días? · /.test(line)));
     assert.ok(!negroLines({ ...negro, paroDays: 0, paroEuros: 0 }).some((line) => line.startsWith('Paro')));
   });
 
   test('a job all on payroll has nothing of it', () => {
     const c = contextOf(byName('Temporada E'), 300);
-    assert.equal(negroOf(c.r), null);
+    assert.equal(c.negro, null);
     assert.ok(!employerSummaryText(c).includes('Lo que supone cobrar sin declarar'));
   });
 });

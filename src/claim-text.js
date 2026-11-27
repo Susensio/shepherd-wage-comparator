@@ -7,7 +7,7 @@
 
 import { capitalize, fDate, fE, joinAnd } from './format.js';
 import { fSumE, spreadTo } from './ledger.js';
-import { negroOf, spanOf } from './model/accounts.js';
+import { spanOf } from './model/accounts.js';
 import { countsOf, defaultMarks, marksOf } from './model/record.js';
 import { ITEMS, netOfRow } from './model/settle.js';
 import { isoOf, parseDate } from './offer.js';
@@ -105,19 +105,23 @@ const cobrosLines = (payments) =>
 /** The title of what paying en negro or without a contract meant, in the page and in the summary. */
 export const NEGRO_TITLE = 'Lo que supone cobrar sin declarar';
 
+/** What the figures of «Lo que supone cobrar sin declarar» are counted on, by `negroOf`'s `basis`. */
+export const NEGRO_BASIS = { worked: 'Con los días trabajados', agreed: 'Según lo pactado' };
+
 /** What not declaring does not give the shepherd, said under the lines. */
 export const NEGRO_HINT = 'Lo cobrado sin declarar tampoco cuenta para la jubilación ni para una baja.';
 
 /**
  * The lines of «Lo que supone cobrar sin declarar», impersonal: the Social Security the ganadero does not pay and the
- * paro not generated.
- * @param {NonNullable<ReturnType<typeof negroOf>>} n
+ * paro not generated, ending with what they are counted on.
+ * @param {NonNullable<ReturnType<typeof import('./model/accounts.js').negroOf>>} n
  */
 export const negroLines = (n) => [
   `Seguridad Social que no paga el ganadero: ${fE(n.saved, 0)}`,
   ...(n.paroDays > 0
     ? [`Paro sin generar: ${n.paroDays} ${n.paroDays === 1 ? 'día' : 'días'} · ${fE(n.paroEuros, 0)}`]
     : []),
+  `${NEGRO_BASIS[n.basis]}.`,
 ];
 
 /**
@@ -130,9 +134,10 @@ export const negroLines = (n) => [
  * @param {ReturnType<typeof import('./model/accounts.js').standingOf>} c.standing
  * @param {import('./model/settle.js').OfferRecord} c.record
  * @param {Parties} c.parties
+ * @param {ReturnType<typeof import('./model/accounts.js').negroOf>} [c.negro] what paying without declaring meant, where it did
  * @param {string} [c.until] ISO date: the job is not over, the figures count up to it
  */
-export function employerSummaryText({ o, r, settled, standing, record, parties, until }) {
+export function employerSummaryText({ o, r, settled, standing, record, parties, negro, until }) {
   const lines = summaries(o, r);
   const when = jobDates(settled.job);
   const to = parties.employerName ? `Hola, ${parties.employerName}.` : 'Hola.';
@@ -161,7 +166,6 @@ export function employerSummaryText({ o, r, settled, standing, record, parties, 
       '',
       `${capitalize(joinAnd(standing.unclosed.map((row) => monthName(row.month))))}: calculado según lo pactado, sin cerrar.`,
     );
-  const negro = negroOf(r);
   if (negro) out.push('', `${NEGRO_TITLE}:`, ...negroLines(negro));
   out.push('', '¿Cuándo se puede pagar?');
   return out.join('\n');

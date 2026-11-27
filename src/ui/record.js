@@ -182,13 +182,14 @@ export function claimCopyOf(o) {
  * @param {ReturnType<typeof settleOffer>} settled
  * @param {ReturnType<typeof standingOf>} standing
  * @param {string} today
+ * @param {ReturnType<typeof negroOf>} negro
  */
-function claimContext(o, r, settled, standing, today) {
+function claimContext(o, r, settled, standing, today, negro) {
   const record = o.mine.record;
   const parties = o.mine.parties ?? { employerName: '' };
   const ladder = claimSteps({ today, standing, end: record.end, marks: o.mine.claim?.steps ?? {} });
   const payBy = ui.payBy[o.id] ?? defaultPayBy(today);
-  const base = { o, r, settled, standing, record, parties, today, payBy, netFactor: r.netFactor };
+  const base = { o, r, settled, standing, record, parties, negro, today, payBy, netFactor: r.netFactor };
   const owed = standing.hasPayments && standing.falta > 0;
   return {
     ladder,
@@ -247,8 +248,9 @@ export function showDossier() {
  * @param {ReturnType<typeof settleOffer>} settled
  * @param {ReturnType<typeof standingOf>} standing
  * @param {string} today
+ * @param {ReturnType<typeof negroOf>} negro
  */
-function talkContext(o, r, settled, standing, today) {
+function talkContext(o, r, settled, standing, today, negro) {
   if (!(standing.hasPayments && standing.falta > 0)) return null;
   const record = o.mine.record;
   const parties = o.mine.parties ?? { employerName: '' };
@@ -263,7 +265,7 @@ function talkContext(o, r, settled, standing, today) {
   return {
     step,
     canShare: typeof navigator.share === 'function',
-    summary: employerSummaryText({ o, r, settled, standing, record, parties, until: today }),
+    summary: employerSummaryText({ o, r, settled, standing, record, parties, negro, until: today }),
   };
 }
 
@@ -281,6 +283,7 @@ export function recordContext(o, r) {
   const settled = settleOffer(o);
   if (!settled.rows.length) return null;
   const standing = standingOf(settled, today, phase, record.payments, r.netFactor, record.paid);
+  const negro = negroOf(o, record, today, r);
   const shown = settled.rows.filter((row) => row.from <= today);
   const addable = addableMonth(settled, today);
   const rowOf = (month) => settled.rows.find((row) => row.month === month);
@@ -323,9 +326,9 @@ export function recordContext(o, r) {
     payments: paymentsNewestFirst(record.payments),
     fresh: ui.fresh,
     ask: ui.ask,
-    claim: phase === 'finished' ? claimContext(o, r, settled, standing, today) : null,
-    negro: negroOf(r),
-    talk: phase === 'underway' ? talkContext(o, r, settled, standing, today) : null,
+    claim: phase === 'finished' ? claimContext(o, r, settled, standing, today, negro) : null,
+    negro,
+    talk: phase === 'underway' ? talkContext(o, r, settled, standing, today, negro) : null,
     paid: record.paid,
     cobrado: cobradoOf(o, r, phase, standing),
     noContract: Boolean(r.noContract),
