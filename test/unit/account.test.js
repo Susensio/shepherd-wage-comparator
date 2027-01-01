@@ -575,6 +575,7 @@ describe('signing out', () => {
     const { account, state, store, calls, replaced } = setUp({ tables: accountTables(accountRow(1)) });
     await account.connect();
     store.set('cj.ofertas2', 'x');
+    store.set('cj.roadKm', { '0,0;1,1': 5 });
     state.config.inKind = false;
     calls.length = 0;
     await account.signOut();
@@ -588,6 +589,7 @@ describe('signing out', () => {
     assert.equal(state.firstRun, true);
     assert.equal(state.config.inKind, DEF_CFG.inKind);
     assert.equal(store.get('cj.ofertas2'), null);
+    assert.equal(store.get('cj.roadKm'), null);
     assert.equal(store.get('cj.accountUser'), null);
     assert.equal(replaced.length, 2); // connect, then the sign-out
     account.changed();

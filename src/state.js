@@ -17,6 +17,8 @@ export const KEY = {
   cmpUnit: 'cj.unidadCmp',
   tab: 'cj.tab',
   folds: 'cj.secs',
+  /** Road distances already asked, by pair of points. */
+  roadKm: 'cj.roadKm',
 };
 
 /** localStorage, as JSON; it can be missing or full, so every access may fail quietly. */

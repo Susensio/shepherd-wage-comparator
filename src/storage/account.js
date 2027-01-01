@@ -280,7 +280,8 @@ export function createAccount({
     state.config = { ...DEF_CFG };
     onReplaced();
     // After onReplaced: showing the placeholder saves it, and a saved one is no longer a first visit.
-    for (const key of [KEY.offers, KEY.active, KEY.cfg]) store.set(key, null);
+    // The distances asked name the villages this user lives and works in
+    for (const key of [KEY.offers, KEY.active, KEY.cfg, KEY.roadKm]) store.set(key, null);
   }
 
   function stop() {
