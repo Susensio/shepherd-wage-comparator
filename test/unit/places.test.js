@@ -3,7 +3,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { articleFirst, buildIndex, fold, MAX_SUGGESTIONS, placeOfTerms, searchPlaces } from '../../src/places.js';
+import {
+  articleFirst,
+  buildIndex,
+  coordsOf,
+  fold,
+  MAX_SUGGESTIONS,
+  placeOfTerms,
+  searchPlaces,
+} from '../../src/places.js';
 import { createPlacesLoader, defersPreload, PLACES_VERSION } from '../../src/storage/places.js';
 
 const real = JSON.parse(readFileSync(new URL(`../../data/places-${PLACES_VERSION}.json`, import.meta.url), 'utf8'));
@@ -284,4 +292,43 @@ test('the real list forgives typos', () => {
   assert.equal(first('Sabiñaningo'), 'Sabiñánigo');
   assert.equal(first('Benasqe'), 'Benasque');
   assert.equal(first('San Juan de Plann'), 'San Juan de Plan');
+});
+
+test('coordinates are read in the order of the list, by village and municipality', () => {
+  const index = buildIndex(small);
+  const coords = small.places.flatMap((_, i) => [42000 + i, -i]);
+  assert.deepEqual(coordsOf(index, coords, { place: 'Ribainsa', municipality: '22000' }), [42.002, -0.002]);
+  assert.deepEqual(coordsOf(index, coords, { place: 'Zaragoza', municipality: '50297' }), [42.004, -0.004]);
+  // A name the municipality does not have takes the municipality's own entry, where there is one
+  assert.deepEqual(coordsOf(index, coords, { place: 'Otro', municipality: '50297' }), [42.004, -0.004]);
+  assert.equal(coordsOf(index, coords, { place: 'Otro', municipality: '22000' }), null);
+  assert.equal(coordsOf(index, coords, { place: 'Aínsa', municipality: '' }), null);
+  assert.equal(coordsOf(index, coords, { place: 'Aínsa', municipality: '99999' }), null);
+});
+
+test('the coordinates file has two figures per place of the list, inside Spain', () => {
+  const coords = JSON.parse(
+    readFileSync(new URL(`../../data/places-coords-${PLACES_VERSION}.json`, import.meta.url), 'utf8'),
+  );
+  assert.equal(coords.length, 2 * real.places.length);
+  assert.ok(coords.every((x, i) => Number.isInteger(x) && (i % 2 ? x > -18200 && x < 4400 : x > 27600 && x < 43900)));
+  const index = buildIndex(real);
+  assert.deepEqual(coordsOf(index, coords, { place: 'Benasque', municipality: '22054' }), [42.605, 0.523]);
+  assert.deepEqual(coordsOf(index, coords, { place: 'Bielsa', municipality: '22057' }), [42.633, 0.219]);
+});
+
+test('the coordinates are fetched on the first call, once, into the same cache; a failure is tried again', async () => {
+  const caches = fakeCaches();
+  const env = environment({ caches, ok: false });
+  const places = createPlacesLoader(env);
+  await assert.rejects(places.loadCoords(), /HTTP 503/);
+  env.fetch = async (url) => {
+    env.requests++;
+    assert.match(String(url), /places-coords-/);
+    return new Response('[1,2]');
+  };
+  assert.deepEqual(await places.loadCoords(), [1, 2]);
+  assert.deepEqual(await places.loadCoords(), [1, 2]);
+  assert.equal(env.requests, 2);
+  assert.deepEqual([...caches.stores.keys()], [`places-${PLACES_VERSION}`]);
 });

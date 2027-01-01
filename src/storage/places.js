@@ -1,4 +1,7 @@
-/** The place list (data/places-*.json): fetched once per version, kept in Cache Storage, built into an index. */
+/**
+ * The place list (data/places-*.json), fetched once per version, kept in Cache Storage and built into an index; and the
+ * places' coordinates, kept the same way.
+ */
 
 import { buildIndexInChunks } from '../places.js';
 
@@ -7,6 +10,8 @@ export const PLACES_VERSION = '2026-10.2';
 
 const CACHE_PREFIX = 'places-';
 const FILE_URL = new URL(`../../data/places-${PLACES_VERSION}.json`, import.meta.url).href;
+/** The places' coordinates, in the list's order (about 146 KB compressed): only a distance needs them. */
+const COORDS_URL = new URL(`../../data/places-coords-${PLACES_VERSION}.json`, import.meta.url).href;
 
 /**
  * Data saving or a 2G line: the list (about 890 KB, 280 KB compressed) waits until the location field is used.
@@ -45,15 +50,15 @@ export function createPlacesLoader(env) {
     }
   }
 
-  async function fetchFile() {
+  async function fetchFile(url) {
     const cache = await openCache();
-    const stored = await cache?.match(FILE_URL);
+    const stored = await cache?.match(url);
     if (stored) return stored.json();
-    const response = await env.fetch(FILE_URL);
-    if (!response.ok) throw new Error(`${FILE_URL}: HTTP ${response.status}`);
+    const response = await env.fetch(url);
+    if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
     if (cache) {
       // A full disk must not fail the load; the next visit downloads again
-      await cache.put(FILE_URL, response.clone()).catch(console.warn);
+      await cache.put(url, response.clone()).catch(console.warn);
       for (const name of await env.caches.keys())
         if (name.startsWith(CACHE_PREFIX) && name !== `${CACHE_PREFIX}${PLACES_VERSION}`) env.caches.delete(name);
     }
@@ -65,7 +70,7 @@ export function createPlacesLoader(env) {
     if (index) return Promise.resolve(index);
     if (inFlight) return inFlight;
     failed = false;
-    inFlight = fetchFile()
+    inFlight = fetchFile(FILE_URL)
       .then(buildIndexInChunks)
       .then((built) => {
         index = built;
@@ -83,8 +88,20 @@ export function createPlacesLoader(env) {
     return inFlight;
   }
 
+  /** @type {Promise<number[]> | null} */
+  let coords = null;
+  /** The places' coordinates, fetched on the first call; after a failure the next call tries again. */
+  function loadCoords() {
+    coords ??= fetchFile(COORDS_URL).catch((error) => {
+      coords = null;
+      throw error;
+    });
+    return coords;
+  }
+
   return {
     load,
+    loadCoords,
     /** In the background, unless the connection asks to save data. A failure shows in `status`; use is retried by `load`. */
     preload() {
       if (defersPreload(env.connection())) return;
@@ -106,6 +123,7 @@ const places = createPlacesLoader({
 });
 
 export const loadPlaces = places.load;
+export const loadPlaceCoords = places.loadCoords;
 export const preloadPlaces = places.preload;
 export const placesStatus = places.status;
 export const placesIfLoaded = places.loaded;

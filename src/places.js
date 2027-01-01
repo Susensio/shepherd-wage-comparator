@@ -142,6 +142,24 @@ export function searchPlaces(index, query) {
 }
 
 /**
+ * `[lat, lon]` in degrees of a picked village, or null without a municipality the list knows. The coordinates file
+ * follows the order of the list's places; a name not in the municipality takes the municipality's own entry.
+ * @param {PlacesIndex} index
+ * @param {number[]} coords data/places-coords-*.json: thousandths of a degree, two per place
+ * @param {{ place?: string, municipality?: string }} village
+ * @returns {[lat: number, lon: number] | null}
+ */
+export function coordsOf(index, coords, village) {
+  const area = index.byCode.get(village.municipality ?? '');
+  if (!area) return null;
+  const at = (name) =>
+    index.rows.findIndex((row) => row.name === name && index.municipalities[row.municipality] === area);
+  const named = at(village.place);
+  const id = named >= 0 ? named : at(area.municipality);
+  return id >= 0 ? [coords[2 * id] / 1000, coords[2 * id + 1] / 1000] : null;
+}
+
+/**
  * The municipality and province names of an offer's terms, or null if it has none or the code is unknown.
  * @param {PlacesIndex} index
  * @param {{ municipality?: string, province?: string }} terms
