@@ -42,6 +42,8 @@ export const fadeIn = (el) =>
  */
 export function toggleFold(d, opening) {
   for (const a of d._anims || []) a.cancel();
+  // Remembered from the tap, not from the end of the animation: a repaint in between reopens the folds as remembered
+  saveFold(d, opening);
   const from = d.offsetHeight;
   d.open = opening;
   const to = d.offsetHeight;
@@ -62,7 +64,6 @@ export function toggleFold(d, opening) {
     d.classList.remove('closing');
     d._animating = false;
     d._anims = null;
-    saveFold(d);
   };
   if (!anim) {
     d.open = opening;

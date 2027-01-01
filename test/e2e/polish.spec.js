@@ -148,3 +148,17 @@ test('«¿Es legal?» without a contract: the figure and the stamp in the summar
   expect(cards.length).toBeGreaterThan(0);
   expect(cards.every((tag) => tag === 'DETAILS')).toBe(true);
 });
+
+test('a fold tapped just before a repaint stays as tapped', async ({ loaded: page }) => {
+  await page.evaluate(() => app.openFicha());
+  const fold = page.locator('details.conditions');
+  await expect(fold).not.toHaveAttribute('open');
+  const open = await page.evaluate(async () => {
+    const { commit } = await import('./src/app.js');
+    const details = document.querySelector('details.conditions');
+    details.querySelector('summary').click();
+    commit();
+    return details.open;
+  });
+  expect(open).toBe(true);
+});

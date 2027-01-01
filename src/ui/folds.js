@@ -2,11 +2,11 @@
 
 import { saveFolds, state } from '../state.js';
 
-/** Remembers whether a named collapsible is open. */
-export function saveFold(details) {
+/** Remembers whether a named collapsible is open, or is about to be (`open`, when its animation starts). */
+export function saveFold(details, open = details.open) {
   const name = details.dataset.fold;
   if (!name) return;
-  state.folds[name] = details.open;
+  state.folds[name] = open;
   saveFolds();
 }
 
