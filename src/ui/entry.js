@@ -6,7 +6,7 @@
  */
 
 import { $, $$ } from '../dom.js';
-import { makeOffer, missing, TEMPLATES } from '../offer.js';
+import { missing, TEMPLATES } from '../offer.js';
 import { offers } from '../offers.js';
 import { active, state } from '../state.js';
 import { STEP_OF_MISSING, STEPS } from '../steps.js';
@@ -102,7 +102,7 @@ export function pickTemplate(id) {
     return callbacks.paint();
   }
   entry.armed = null;
-  const fresh = makeOffer(template?.terms, {
+  const fresh = offers.make(template?.terms, {
     ...template?.mine,
     name: uniqueName(template?.title || 'Oferta', old?.id),
   });

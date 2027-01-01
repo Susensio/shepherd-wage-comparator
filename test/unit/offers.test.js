@@ -269,3 +269,30 @@ describe('edits of the fields', () => {
     assert.notEqual(copy.terms, a.terms);
   });
 });
+
+describe('the home of a new offer (ADR-0038)', () => {
+  const home = (place) => ({ place, municipality: '22907', province: 'HU' });
+  const at = (place) => {
+    const o = makeOffer();
+    o.mine.home = home(place);
+    return o;
+  };
+
+  test('is the home of the latest offer that has one, as a copy', () => {
+    startWith(at('Aínsa'), at('Boltaña'), makeOffer());
+    const fresh = list.make({}, { name: 'Nueva' });
+    assert.deepEqual(fresh.mine.home, home('Boltaña'));
+    assert.equal(fresh.mine.name, 'Nueva');
+    list.setField(fresh, 'name', 'Otra');
+    fresh.mine.home.place = 'Labuerda';
+    assert.equal(state.offers[1].mine.home.place, 'Boltaña');
+  });
+
+  test('is empty while no offer has one, and on a first visit', () => {
+    startWith(makeOffer());
+    assert.deepEqual(list.make().mine.home, { place: '', municipality: '', province: '' });
+    memory.clear();
+    list.start();
+    assert.equal(list.make().mine.home.place, '');
+  });
+});

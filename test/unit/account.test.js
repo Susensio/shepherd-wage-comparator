@@ -423,6 +423,15 @@ describe('saving changes', () => {
     assert.equal('terms' in mine.rows[0], false);
   });
 
+  test('the home village goes to the private rows only (ADR-0038)', async () => {
+    const { account, state, calls } = await connected();
+    state.offers[1].mine.home = { place: 'Casaescondida', municipality: '22907', province: 'HU' };
+    await account.flush();
+    const [offers, mine] = calls;
+    assert.doesNotMatch(JSON.stringify(offers.rows), /Casaescondida|22907|"home"|kmHomeByRoad/);
+    assert.equal(mine.rows[0].mine.home.place, 'Casaescondida');
+  });
+
   test('a row of a newer format is read without unknown fields and never written, edited or not', async () => {
     const newer = accountRow(2, { futureTerm: 1 });
     newer[0].schema_version = SCHEMA_VERSION + 1;

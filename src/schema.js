@@ -9,6 +9,7 @@ import {
   DEF_TERMS,
   defaultVacation,
   emptyClaim,
+  emptyHome,
   emptyParties,
   emptyRecord,
   newId,
@@ -19,14 +20,14 @@ import { toAnswerable } from './pay-answers.js';
  * Version of the format written to the account and to backups; other users' pages read shared rows (ADR-0006).
  * Raise it only with a database migration that rewrites the rows and an `upgrade` entry for the old version.
  */
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 
 /**
  * Version of this page's code, compared with the database's `min_page_version`: raise it by hand when a change makes
  * older pages unsafe to write (a new `SCHEMA_VERSION`, a changed meaning of a field), and raise the database's in the
  * same release.
  */
-export const PAGE_VERSION = 8;
+export const PAGE_VERSION = 9;
 
 /** Keys that are in neither DEF_MINE nor DEF_TERMS are legacy and dropped (`vacationAuto` is a flag set at runtime, so it stays). */
 const TERM_KEYS = new Set([...Object.keys(DEF_TERMS), 'vacationAuto']);
@@ -83,6 +84,9 @@ const withoutLawFigures = (cfg) =>
  * 9: `record.expecting = { by? }`, the shepherd said a cobro is still expected (with the date it was promised), the
  *    counterpart of `record.complete`: none is expected. Optional; the upgrader is the identity and the version keeps pages
  *    that do not know the field from writing (migration of 17 November 2026).
+ * 10: `mine.home = { place, municipality, province }`, the shepherd's home village for the job, and `mine.kmHomeByRoad`,
+ *    `kmHome` worked out by road and not typed (ADR-0038). Both optional (absent: no home, typed); the upgrader is the
+ *    identity and the version keeps pages that do not know the fields from writing (migration of 1 January 2027).
  */
 export const upgrade = {
   1: { offer: fromFlat, cfg: withoutLawFigures },
@@ -93,6 +97,7 @@ export const upgrade = {
   6: { offer: (offer) => offer },
   7: { offer: withPaid },
   8: { offer: (offer) => offer },
+  9: { offer: (offer) => offer },
 };
 
 /** Version 2 to 3: `offerOnly` and `place` move from `mine` to `terms` (ADR-0028). */
@@ -240,6 +245,14 @@ export function normalizeParties(saved) {
   return parties;
 }
 
+/** A saved home village, clean: strings only. */
+export function normalizeHome(saved) {
+  const home = emptyHome();
+  if (!isObject(saved)) return home;
+  for (const key of Object.keys(home)) if (typeof saved[key] === 'string') home[key] = saved[key];
+  return home;
+}
+
 /** Saved claim steps, clean: a step needs a date of when it was done; its note is kept when it is text. Step ids are not judged. */
 export function normalizeClaim(saved) {
   const claim = emptyClaim();
@@ -266,6 +279,7 @@ export const normalizeOffer = (saved) => ({
   mine: {
     ...DEF_MINE,
     ...saved.mine,
+    home: normalizeHome(saved.mine?.home),
     record: normalizeRecord(saved.mine?.record),
     parties: normalizeParties(saved.mine?.parties),
     claim: normalizeClaim(saved.mine?.claim),
@@ -338,6 +352,7 @@ export function ingestShared({ offer, sharer }) {
   o.mine = {
     ...DEF_MINE,
     name: sharer?.name || 'Otro pastor',
+    home: emptyHome(),
     record: emptyRecord(),
     parties: emptyParties(),
     claim: emptyClaim(),

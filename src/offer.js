@@ -56,6 +56,9 @@ export const emptyParties = () => ({ employerName: '' });
 /** The claim steps marked «Hecho» (ADR-0034): `steps[id] = { done: ISO date, note? }`. */
 export const emptyClaim = () => ({ steps: {} });
 
+/** The shepherd's home village for an offer (ADR-0038): as written or picked, with the codes of the places list once picked. */
+export const emptyHome = () => ({ place: '', municipality: '', province: '' });
+
 /** Your own figures for an offer, never shared. Your meal prices, car and rent are in the settings. */
 export const DEF_MINE = {
   name: '',
@@ -64,6 +67,10 @@ export const DEF_MINE = {
   commute: 'daily', // daily · liveIn
   tripsHome: '',
   kmHome: '',
+  /** `kmHome` was worked out by road between `home` and the job's village, not typed. */
+  kmHomeByRoad: false,
+  /** Frozen, like `record`: an offer takes `emptyHome()`. */
+  home: Object.freeze({ place: '', municipality: '', province: '' }),
   kmWorkPerDay: '',
   expenses: '',
   irpfMode: 'auto', // auto · manual
@@ -157,7 +164,15 @@ export const newId = () => crypto.randomUUID();
 export const makeOffer = (terms = {}, mine = {}) => ({
   id: newId(),
   terms: { ...DEF_TERMS, ...terms },
-  mine: { ...DEF_MINE, name: 'Oferta 1', record: emptyRecord(), parties: emptyParties(), claim: emptyClaim(), ...mine },
+  mine: {
+    ...DEF_MINE,
+    name: 'Oferta 1',
+    home: emptyHome(),
+    record: emptyRecord(),
+    parties: emptyParties(),
+    claim: emptyClaim(),
+    ...mine,
+  },
   cmp: true,
 });
 

@@ -3,7 +3,7 @@
 import { $ } from '../dom.js';
 import { num } from '../format.js';
 import { standingOf } from '../model/accounts.js';
-import { daysInclusive, defaultVacation, makeOffer, parseDate, todayISO } from '../offer.js';
+import { daysInclusive, defaultVacation, parseDate, todayISO } from '../offer.js';
 import { offers } from '../offers.js';
 import { calcOffer, settleOffer, state } from '../state.js';
 import { closePastJob, openPastJob, pastJobToFicha } from './navigation.js';
@@ -165,7 +165,7 @@ export function savePastJob() {
     ...(off !== '' ? { daysOff: num(off), daysOffUnit: 'month' } : {}),
     ...pays,
   };
-  const job = makeOffer(terms, { name: uniqueName(value('pastName') || 'Trabajo ya hecho') });
+  const job = offers.make(terms, { name: uniqueName(value('pastName') || 'Trabajo ya hecho') });
   if (state.placeholderId) offers.chooseTemplate(job);
   else offers.add(job);
   offers.editTerms(job, defaultVacation);

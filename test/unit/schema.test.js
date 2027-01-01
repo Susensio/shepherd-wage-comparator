@@ -126,8 +126,8 @@ test('the village, its codes, the head counts and whether it was worked are term
   }
 });
 
-test('the account schema is at version 9', () => {
-  assert.equal(SCHEMA_VERSION, 9);
+test('the account schema is at version 10', () => {
+  assert.equal(SCHEMA_VERSION, 10);
 });
 
 describe('upgrade chain', () => {
@@ -509,9 +509,9 @@ describe('fields the page does not know', () => {
   });
 
   test('a newer version is read without them and keeps its version, so it is never written', () => {
-    const { offers, cfg } = ingestSaved(fixture('v10-future'), { fallbackCfg });
+    const { offers, cfg } = ingestSaved(fixture('v11-future'), { fallbackCfg });
     const [offer] = offers;
-    assert.equal(offer.schema_version, 10);
+    assert.equal(offer.schema_version, 11);
     assert.equal('newTerm' in offer.terms, false);
     assert.equal('newMine' in offer.mine, false);
     assert.equal('newTop' in offer, false);
@@ -521,14 +521,14 @@ describe('fields the page does not know', () => {
   });
 
   test('an offer of a newer version keeps its stamp when ingested again from the browser copy', () => {
-    const first = ingestSaved(fixture('v10-future'), { fallbackCfg });
+    const first = ingestSaved(fixture('v11-future'), { fallbackCfg });
     const again = ingestSaved(first, { fallbackCfg });
-    assert.equal(again.offers[0].schema_version, 10);
+    assert.equal(again.offers[0].schema_version, 11);
   });
 
   test('a shared row of a newer version is read without them', () => {
     const shared = ingestShared({
-      offer: { id: 'a', schema_version: 10, terms: { payAmount: 5, newTerm: 'x' } },
+      offer: { id: 'a', schema_version: 11, terms: { payAmount: 5, newTerm: 'x' } },
       sharer: { name: 'Ana' },
     });
     assert.equal(shared?.o.terms.payAmount, 5);
@@ -681,5 +681,35 @@ describe('version 9: a cobro expected', () => {
     assert.equal(saved.payments[1].approx, true);
     assert.equal(offers[0].mine.futureMineField, 7);
     assert.deepEqual(ingestSaved({ schema_version: 9, offers }, { fallbackCfg }).offers[0].mine.record, saved);
+  });
+});
+
+describe('version 10: the home village (ADR-0038)', () => {
+  const mineOf = (mine) =>
+    ingestSaved({ schema_version: 10, offers: [{ id: 'a', terms: {}, mine }] }, { fallbackCfg }).offers[0].mine;
+
+  test('upgrade[9] is the identity; an older offer has no home and its kilometres count as typed', () => {
+    const offer = { id: 'a', terms: {}, mine: { kmHome: 30 } };
+    assert.equal(upgrade[9].offer(offer), offer);
+    const { offers } = ingestSaved(fixture('v9'), { fallbackCfg });
+    assert.deepEqual(offers[0].mine.home, { place: '', municipality: '', province: '' });
+    assert.equal(offers[0].mine.kmHomeByRoad, false);
+  });
+
+  test('the version-10 fixture comes through whole', () => {
+    const { offers } = ingestSaved(fixture('v10'), { fallbackCfg });
+    assert.deepEqual(offers[0].mine.home, { place: 'Aínsa', municipality: '22907', province: 'HU' });
+    assert.equal(offers[0].mine.kmHomeByRoad, true);
+    assert.equal(offers[0].mine.kmHome, 40);
+  });
+
+  test('a home keeps only its three strings, and every offer takes its own', () => {
+    assert.deepEqual(mineOf({ home: { place: 'Aínsa', municipality: 5, extra: 'x' } }).home, {
+      place: 'Aínsa',
+      municipality: '',
+      province: '',
+    });
+    assert.notEqual(mineOf({}).home, DEF_MINE.home);
+    assert.notEqual(mineOf({}).home, mineOf({}).home);
   });
 });

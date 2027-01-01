@@ -1,0 +1,28 @@
+{
+  "schema_version": 10,
+  "offers": [
+    {
+      "id": "v10-1",
+      "cmp": true,
+      "schema_version": 10,
+      "terms": {
+        "payAmount": 1785,
+        "payType": "net",
+        "payUnit": "month",
+        "contract": "seasonal",
+        "start": "2026-06-21",
+        "duration": 102,
+        "place": "San Juan de Plan",
+        "municipality": "22207",
+        "province": "HU"
+      },
+      "mine": {
+        "name": "Puerto A",
+        "car": "own",
+        "kmHome": 40,
+        "kmHomeByRoad": true,
+        "home": { "place": "Aínsa", "municipality": "22907", "province": "HU" }
+      }
+    }
+  ]
+}

@@ -110,6 +110,11 @@ export function createOffers({ state, store, notify = () => {} }) {
       for (const offer of state.offers) defaultVacation(offer.terms);
       resetFigures();
     },
+    /** A new offer (`makeOffer`), with the home of the latest offer that has one (ADR-0038). */
+    make(terms, mine) {
+      const latest = myOffers().findLast((o) => o.mine.home.place.trim());
+      return makeOffer(terms, { ...(latest ? { home: { ...latest.mine.home } } : {}), ...mine });
+    },
     /** Another offer's terms and own figures in its place, keeping its id and place in the list. */
     replaceFields(offer, fresh) {
       Object.assign(offer, { terms: fresh.terms, mine: fresh.mine });
