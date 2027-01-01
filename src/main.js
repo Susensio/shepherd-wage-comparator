@@ -19,7 +19,7 @@ import {
   showTab,
 } from './ui/navigation.js';
 import { setUpPastJob } from './ui/past-job.js';
-import { setUpPlaceField } from './ui/place-field.js';
+import { setUpPlaceFields } from './ui/place-field.js';
 import { setUpPullRefresh } from './ui/pull-refresh.js';
 import { setUpRecord } from './ui/record.js';
 import { setUpTooltips } from './ui/tooltips.js';
@@ -42,7 +42,7 @@ setUpRecord({ paint: paintAll });
 setUpPastJob({ paint: paintAll, showSelected });
 setUpTooltips();
 setUpPullRefresh();
-setUpPlaceField({ commit, paint: paintAll });
+setUpPlaceFields({ commit, paint: paintAll });
 showTab(store.get(KEY.tab, 'offers'));
 fillForm(active());
 fillSettings(state.config);
