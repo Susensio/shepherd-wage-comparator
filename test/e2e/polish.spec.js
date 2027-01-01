@@ -56,7 +56,10 @@ test('the arrow of «Condiciones» lies inside the card, with the padding of its
       };
     });
     expect(m.reach, `the arrow lies inside the card at ${width}px`).toBeGreaterThanOrEqual(m.padLeft - 1);
-    expect(m.alignSelf, 'anchored at the top: the line that goes when it opens does not move it').toBe('flex-start');
+    expect(m.alignSelf, 'anchored at the top: the line that goes when it opens does not move it').toMatch(
+      // newer Chromium reads `flex-start` back as `flow-start`
+      /^(flex|flow)-start$/,
+    );
   }
 });
 

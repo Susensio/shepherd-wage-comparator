@@ -29,6 +29,8 @@ export default defineConfig({
     browserName: 'chromium',
     viewport: { width: 390, height: 900 },
     trace: 'retain-on-failure',
+    // A machine with its own Chromium, where `npx playwright install` cannot run, names it here
+    launchOptions: { executablePath: process.env.TEST_CHROMIUM || undefined },
   },
   webServer: {
     command: `node test/serve.js`,
