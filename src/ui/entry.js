@@ -12,6 +12,7 @@ import { active, state } from '../state.js';
 import { STEP_OF_MISSING, STEPS } from '../steps.js';
 import { preloadPlaces } from '../storage/places.js';
 import { fUnit, inUnit, offerUnit } from '../units.js';
+import { workOutDistance } from './home-distance.js';
 import { closeEntry, entryOpen, entryToFicha, openEntry } from './navigation.js';
 import { scrollToTop } from './scroller.js';
 
@@ -55,8 +56,10 @@ export const isAskingMissing = () => entryOpen() && entry.editing && entry.asked
 function show(index) {
   entry.step = index;
   entry.armed = null;
-  if (STEPS[index].id === 'offer') preloadPlaces();
+  if (['offer', 'trip'].includes(STEPS[index].id)) preloadPlaces();
   callbacks.paint();
+  // The job's village may have been picked after the home was carried over
+  if (STEPS[index].id === 'trip') workOutDistance(active());
   scrollToTop(0, 'instant');
   $(isWelcoming() ? '#welcomeTitle' : '#entryTitle').focus({ preventScroll: true });
 }

@@ -110,6 +110,31 @@ export function createOffers({ state, store, notify = () => {} }) {
       for (const offer of state.offers) defaultVacation(offer.terms);
       resetFigures();
     },
+    /**
+     * The job's village (`terms`) or the shepherd's home (`mine.home`). Kilometres worked out by road between the
+     * villages there were go with them (ADR-0038).
+     * @param {any} offer
+     * @param {'job' | 'home'} side
+     * @param {{ place: string, municipality: string, province: string }} village
+     */
+    setVillage(offer, side, village) {
+      const held = side === 'home' ? offer.mine.home : offer.terms;
+      const moved = held.place !== village.place || held.municipality !== village.municipality;
+      if (side === 'home') offer.mine.home = { ...village };
+      else Object.assign(offer.terms, village);
+      if (moved && offer.mine.kmHomeByRoad) Object.assign(offer.mine, { kmHome: '', kmHomeByRoad: false });
+      resetFigures();
+    },
+    /** The km home as typed; empty is no figure, which a distance may fill. */
+    typeKmHome(offer, km) {
+      Object.assign(offer.mine, { kmHome: km, kmHomeByRoad: false });
+      resetFigures();
+    },
+    /** The km home worked out by road between the two villages. */
+    setRoadKmHome(offer, km) {
+      Object.assign(offer.mine, { kmHome: km, kmHomeByRoad: true });
+      resetFigures();
+    },
     /** A new offer (`makeOffer`), with the home of the latest offer that has one (ADR-0038). */
     make(terms, mine) {
       const latest = myOffers().findLast((o) => o.mine.home.place.trim());

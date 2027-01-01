@@ -11,6 +11,7 @@ import { overlapsOf } from '../model/phase.js';
 import {
   actualYear,
   contractOf,
+  distanceGap,
   endOf,
   foodPerDay,
   HERD,
@@ -104,6 +105,7 @@ export function fillForm(o) {
   for (const field of $$('#f .fld.touched')) field.classList.toggle('touched', false); // another offer: nothing left yet
   paintEnd(o.terms);
   /** @type {HTMLInputElement} */ ($('#place')).value = o.terms.place;
+  /** @type {HTMLInputElement} */ ($('#home')).value = o.mine.home.place;
   for (const el of /** @type {HTMLInputElement[]} */ ([...form().elements])) {
     if (!el.name || el.dataset.answer) continue; // «Pago» is read from the terms by paintAnswers
     const side = sideOf(o, el.name);
@@ -138,22 +140,60 @@ const text = (selector, value) => {
 };
 
 /**
- * What is said under «Pueblo»: the municipality and province picked, and how the list is doing.
- * @param {object} o
+ * What is said under a village field: the municipality and province picked, and how the list is doing.
+ * @param {'place' | 'home'} field
+ * @param {{ municipality?: string, province?: string }} village
  * @param {{ index: import('../places.js').PlacesIndex | null, status: string }} places
  */
-function paintPlace(o, { index, status }) {
-  const found = index && placeOfTerms(index, o.terms);
-  $('#placePicked').hidden = !found?.municipality;
-  text('#placePickedText', found?.municipality ? areaLine(found) : '');
+function paintPlace(field, village, { index, status }) {
+  const found = index && placeOfTerms(index, village);
+  $(`#${field}Picked`).hidden = !found?.municipality;
+  text(`#${field}PickedText`, found?.municipality ? areaLine(found) : '');
   text(
-    '#placeHint',
+    `#${field}Hint`,
     status === 'loading'
       ? 'Cargando pueblos…'
       : status === 'error'
         ? 'No se pudo cargar la lista de pueblos. Se guarda lo que se escriba.'
         : '',
   );
+}
+
+/** Why the distance is not asked; without a home there is nothing to say. */
+const GAP_TEXT = {
+  homeUnpicked: 'Para calcular los km, elige la casa en la lista.',
+  jobUnpicked: 'Para calcular los km falta elegir el pueblo del trabajo (paso «La oferta»).',
+  sameVillage: 'Casa y trabajo en el mismo pueblo: 0 km. La distancia se escribe a mano.',
+};
+
+/**
+ * Under «Km a casa»: where the figure comes from, or why it is not worked out, and «Calcular» where asking can give one.
+ * @param {string} status from `distanceStatus`
+ */
+function paintDistance(o, status) {
+  const gap = distanceGap(o);
+  const { mine, terms } = o;
+  const road = `${mine.home.place} → ${terms.place}`;
+  const line =
+    mine.car === 'noCar'
+      ? ''
+      : gap
+        ? (GAP_TEXT[gap] ?? '')
+        : status === 'loading'
+          ? 'Calculando los km por carretera…'
+          : status === 'error'
+            ? 'No se pudo calcular la distancia: los km se pueden escribir a mano.'
+            : status === 'near'
+              ? 'Menos de 1 km por carretera: la distancia se escribe a mano.'
+              : mine.kmHomeByRoad
+                ? `${road}: ${fN(num(mine.kmHome))}\u00a0km por carretera`
+                : `${road}, por carretera:`;
+  $('#kmLine').hidden = !line;
+  text('#kmLineText', line);
+  $('#calcKm').hidden = !!gap || mine.kmHomeByRoad || status === 'loading' || status === 'near';
+  const input = /** @type {HTMLInputElement} */ ($('#kmHome'));
+  // The figure can arrive, or go, without being typed; what is being typed is left alone
+  if (document.activeElement !== input || input.value === '') input.value = inputValue(mine.kmHome);
 }
 
 const UNIT_PER = { day: 'al día', month: 'al mes', total: 'en total' };
@@ -310,9 +350,10 @@ function yearHint(o, r) {
  * @param {object} r its figures
  * @param {object[]} offers your offers, to warn about overlapping dates
  * @param {{ index: import('../places.js').PlacesIndex | null, status: string }} places the place list, to name the municipality
+ * @param {string} distance how asking for the km home is going (`distanceStatus`)
  * @returns {HTMLElement[]} the fields that appeared
  */
-export function paintForm(o, r, offers, places) {
+export function paintForm(o, r, offers, places, distance) {
   const cfg = r.cfg;
   const appeared = applyShow(o, r);
   // The folds open on their own where they hold something that is not the default
@@ -327,7 +368,9 @@ export function paintForm(o, r, offers, places) {
   // Without a start date an offer is never counted as worked (`workedOffers`): it says so
   text('#offerOnlyHint', o.terms.start ? '' : `Sin fecha: cuenta como solo oferta, de ${actualYear(o.terms)}.`);
   text('#vacationHint', vacationHint(o, r));
-  paintPlace(o, places);
+  paintPlace('place', o.terms, places);
+  paintPlace('home', o.mine.home, places);
+  paintDistance(o, distance);
   const lines = missing(o.terms).map((id) => REQUIRED_LINE[id] ?? id);
   const odd = implausible(o.terms);
   for (const line of $$('[data-required]')) {

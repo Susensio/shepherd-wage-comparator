@@ -169,7 +169,8 @@
         <li><a data-source="huescaAgreement" target="_blank" rel="noopener">Convenio colectivo del sector agrícola de la provincia de Huesca</a> (2022–2025, en vigor mientras no se firme otro): art. 28, plus de pernocta.</li>
         <li><a data-source="smiDeduction2026" target="_blank" rel="noopener">Deducción de IRPF para quien cobra el SMI</a> (Hacienda, 2026).</li>
         <li><a data-source="sepe" target="_blank" rel="noopener">SEPE</a>: prestación por desempleo.</li>
-        <li>Lista de pueblos y municipios: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>; los códigos de municipio son los del INE.</li>
+        <li>Lista de pueblos y municipios, y sus coordenadas: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>; los códigos de municipio son los del INE.</li>
+        <li>Distancias por carretera: datos de los <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a>, con licencia <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a>; rutas calculadas con <a href="https://project-osrm.org/" target="_blank" rel="noopener">OSRM</a> en el servidor de <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">FOSSGIS</a>. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corregir el mapa</a>.</li>
       </ul>
     </details>
   </section>
@@ -567,8 +568,17 @@
             <label class="opt"><input type="radio" name="commute" value="liveIn"><span><b>Solo al empezar y al acabar</b><span>Si se vive allí.</span></span></label>
           </div>
         </div>
+        <div class="fld full" data-show="trips">
+          <label class="ask" for="home">Casa</label>
+          <input type="text" id="home" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="homeList" aria-describedby="homeHint homePicked homeSent" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="p. ej. Aínsa">
+          <ul class="suggest" id="homeList" role="listbox" aria-label="Pueblos para la casa" hidden></ul>
+          <p class="hint place-picked" id="homePicked" hidden><span id="homePickedText"></span> <button type="button" class="linkbtn" data-action="changeHome">Cambiar</button></p>
+          <p class="hint" id="homeHint"></p>
+          <p class="hint" id="homeSent">Para calcular los km, los dos pueblos se envían al servicio de rutas de OpenStreetMap.</p>
+        </div>
         <label class="fld half" data-show="trips">Km a casa (solo ida)<input class="n" type="text" inputmode="decimal" id="kmHome" name="kmHome"></label>
         <label class="fld half" data-show="tripsHome">Bajadas a casa al mes<input class="n" type="text" inputmode="decimal" id="tripsHome" name="tripsHome"><span class="hint">Cada una, ida y vuelta.</span></label>
+        <p class="hint full place-picked" id="kmLine" role="status" hidden><span id="kmLineText"></span> <button type="button" class="linkbtn" id="calcKm" data-action="calcKm">Calcular</button></p>
         <p class="told full" id="carHint"></p>
         
         <details class="more" id="tripMore"><summary>Más gastos</summary>

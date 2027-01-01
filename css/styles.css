@@ -513,8 +513,12 @@ summary:focus-visible,
   gap: 4px 10px;
   align-items: baseline;
 }
-#placeHint:empty {
+#placeHint:empty,
+#homeHint:empty {
   display: none;
+}
+#kmLine {
+  margin: 0;
 }
 
 .combo {

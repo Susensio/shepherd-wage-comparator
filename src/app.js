@@ -18,6 +18,7 @@ import { PHASE_TEXT, sharedLabels } from './text.js';
 import { loadOthers, paintAccountStatus } from './ui/account-section.js';
 import { chosenTemplate, currentStep, dismiss, isAskingMissing, paintEntry } from './ui/entry.js';
 import { restoreFolds } from './ui/folds.js';
+import { distanceStatus } from './ui/home-distance.js';
 import { fadeIn } from './ui/motion.js';
 import {
   dossierOpen,
@@ -109,7 +110,7 @@ const placesNow = () => ({ index: placesIfLoaded(), status: placesStatus() });
 
 /** An offer that names a municipality needs the list to say where it is: fetched in the background if not yet. */
 const needPlacesFor = (o) => {
-  if (o.terms.municipality && !placesIfLoaded()) preloadPlaces();
+  if ((o.terms.municipality || o.mine.home.municipality) && !placesIfLoaded()) preloadPlaces();
 };
 
 /** Comparar: your offers only. */
@@ -237,7 +238,7 @@ export function paintAll({ animate = false } = {}) {
   render(registroOpen() && record ? registroPageView(record, o.mine.name || 'Sin nombre') : '', $('#registroBody'));
   $('#legalPage').hidden = !legalOpen();
   render(legalOpen() && record?.claim ? legalPageView(record.claim) : '', $('#legalBody'));
-  const appeared = paintForm(o, r, myOffers(), placesNow());
+  const appeared = paintForm(o, r, myOffers(), placesNow(), distanceStatus(o));
   if (animate) for (const el of appeared) fadeIn(el);
   render(templatesView(chosenTemplate()), $('#tplGrid'));
   if (entryOpen()) paintEntry(o, r);

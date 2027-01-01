@@ -2,7 +2,17 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEF_MINE, DEF_TERMS, implausible, isComplete, makeOffer, missing, payKnown, sideOf } from '../../src/offer.js';
+import {
+  DEF_MINE,
+  DEF_TERMS,
+  distanceGap,
+  implausible,
+  isComplete,
+  makeOffer,
+  missing,
+  payKnown,
+  sideOf,
+} from '../../src/offer.js';
 
 /** Before every start date used here: an offer being weighed, not a job that began. */
 const BEFORE = '2000-01-01';
@@ -102,4 +112,17 @@ test('a job that began needs only a duration: no hours, no pay, no vacation answ
   // before its start, or only an offer, it is still weighed
   assert.deepEqual(missing(thin, '2025-12-31'), ['hoursPerDay', 'pay', 'vacation']);
   assert.deepEqual(missing({ ...thin, offerOnly: true }, '2026-06-01'), ['hoursPerDay', 'pay', 'vacation']);
+});
+
+test('the road distance is asked only with a home and a job village picked, and not within one village', () => {
+  const ainsa = { place: 'Aínsa', municipality: '22907', province: 'HU' };
+  const gap = (home, terms) =>
+    distanceGap(makeOffer(terms, { home: { place: '', municipality: '', province: '', ...home } }));
+  const job = { place: 'Bielsa', municipality: '22057' };
+  assert.equal(gap({}, job), 'noHome');
+  assert.equal(gap({ place: 'Mi casa' }, job), 'homeUnpicked');
+  assert.equal(gap(ainsa, { place: 'Mi majada' }), 'jobUnpicked');
+  assert.equal(gap(ainsa, ainsa), 'sameVillage');
+  assert.equal(gap(ainsa, { place: 'Banastón', municipality: '22907' }), '');
+  assert.equal(gap(ainsa, job), '');
 });

@@ -7,6 +7,7 @@ import { searchPlaces } from '../places.js';
 import { active } from '../state.js';
 import { loadPlaces, onPlacesChange, placesIfLoaded } from '../storage/places.js';
 import { areaLine } from '../text.js';
+import { workOutDistance } from './home-distance.js';
 import { scrollToElement } from './motion.js';
 
 /** @typedef {{ place: string, municipality: string, province: string }} Village */
@@ -64,6 +65,7 @@ function createPlaceField({ id, villageOf, write }) {
     input().value = place.name;
     close();
     commit();
+    workOutDistance(active());
   }
 
   /** Typing replaces what was picked: the codes go, the text stays as yours. */
@@ -137,12 +139,20 @@ function createPlaceField({ id, villageOf, write }) {
 const job = createPlaceField({
   id: 'place',
   villageOf: (o) => o.terms,
-  write: (o, village) => offers.patchTerms(o, village),
+  write: (o, village) => offers.setVillage(o, 'job', village),
+});
+
+const home = createPlaceField({
+  id: 'home',
+  villageOf: (o) => o.mine.home,
+  write: (o, village) => offers.setVillage(o, 'home', village),
 });
 
 export const changePlace = job.change;
+export const changeHome = home.change;
 
 /** @param {{ commit: () => void, paint: () => void }} callbacks */
 export function setUpPlaceFields(callbacks) {
   job.setUp(callbacks);
+  home.setUp(callbacks);
 }

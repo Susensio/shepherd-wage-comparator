@@ -7,6 +7,7 @@ import { active, calcOffer, KEY, load, state, store } from './state.js';
 import { cardText, claimText } from './text.js';
 import { accountLoader, accountState, setUpAccountSection } from './ui/account-section.js';
 import { abandonEntry, setUpEntry, startEntry } from './ui/entry.js';
+import { setUpHomeDistance } from './ui/home-distance.js';
 import {
   openAccountPage,
   openFicha,
@@ -43,6 +44,7 @@ setUpPastJob({ paint: paintAll, showSelected });
 setUpTooltips();
 setUpPullRefresh();
 setUpPlaceFields({ commit, paint: paintAll });
+setUpHomeDistance(paintAll);
 showTab(store.get(KEY.tab, 'offers'));
 fillForm(active());
 fillSettings(state.config);

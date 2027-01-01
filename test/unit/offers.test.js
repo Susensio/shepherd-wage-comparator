@@ -296,3 +296,45 @@ describe('the home of a new offer (ADR-0038)', () => {
     assert.equal(list.make().mine.home.place, '');
   });
 });
+
+describe('kilometres typed and worked out by road (ADR-0038)', () => {
+  const ainsa = { place: 'Aínsa', municipality: '22907', province: 'HU' };
+  const plan = { place: 'San Juan de Plan', municipality: '22207', province: 'HU' };
+  const bielsa = { place: 'Bielsa', municipality: '22057', province: 'HU' };
+  const figure = (o) => [o.mine.kmHome, o.mine.kmHomeByRoad];
+
+  const job = () => {
+    const o = makeOffer();
+    list.setVillage(o, 'home', ainsa);
+    list.setVillage(o, 'job', plan);
+    return o;
+  };
+
+  test('a figure worked out by road goes when either village changes, and stays when picked again', () => {
+    for (const side of /** @type {const} */ (['job', 'home'])) {
+      const o = job();
+      list.setRoadKmHome(o, 40);
+      list.setVillage(o, 'job', { ...plan });
+      list.setVillage(o, 'home', { ...ainsa });
+      assert.deepEqual(figure(o), [40, true]);
+      list.setVillage(o, side, bielsa);
+      assert.deepEqual(figure(o), ['', false], side);
+    }
+  });
+
+  test('a typed figure stays whatever the villages do, also typed over one worked out', () => {
+    const o = job();
+    list.setRoadKmHome(o, 40);
+    list.typeKmHome(o, 55);
+    list.setVillage(o, 'job', bielsa);
+    list.setVillage(o, 'home', { place: '', municipality: '', province: '' });
+    assert.deepEqual(figure(o), [55, false]);
+  });
+
+  test('the job village goes to the terms, the home to mine', () => {
+    const o = job();
+    assert.equal(o.terms.place, 'San Juan de Plan');
+    assert.deepEqual(o.mine.home, ainsa);
+    assert.equal('home' in o.terms, false);
+  });
+});

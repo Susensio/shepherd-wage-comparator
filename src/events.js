@@ -35,6 +35,7 @@ import {
   toFicha,
 } from './ui/entry.js';
 import { saveFold } from './ui/folds.js';
+import { workOutDistance } from './ui/home-distance.js';
 import { scrollToElement, toggleFold } from './ui/motion.js';
 import {
   closeFicha,
@@ -49,7 +50,7 @@ import {
 } from './ui/navigation.js';
 import { setUpOfferMenu } from './ui/offer-menu.js';
 import { hidePastJob, pastJobActions, savePastJob, showPastJob } from './ui/past-job.js';
-import { changePlace } from './ui/place-field.js';
+import { changeHome, changePlace } from './ui/place-field.js';
 import {
   askHowItEnded,
   askStartDate,
@@ -160,6 +161,8 @@ function onFormInput(e) {
   else if (el.name === 'name') offers.setField(o, 'name', el.value);
   else if (el.name === 'rentValue' && el.value.trim() === '')
     offers.setField(o, 'rentValue', ''); // empty: the one in «Datos comunes»
+  else if (el.name === 'kmHome')
+    offers.typeKmHome(o, el.value.trim() === '' ? '' : num(el.value)); // empty: none, a distance may fill it
   else if (HERD.some(([field]) => field === el.name) && el.value.trim() === '')
     offers.setField(o, el.name, ''); // no head count
   else offers.setField(o, el.name, num(el.value));
@@ -168,6 +171,7 @@ function onFormInput(e) {
   if (offers.editTerms(o, defaultVacation)) fillVacation(o);
   if (['start', 'duration', 'durationUnit'].includes(el.name)) paintEnd(terms);
   commit({ animate: true });
+  if (el.name === 'car') workOutDistance(o);
 }
 
 /** An empty name does not leave the offer without one. */
@@ -352,6 +356,8 @@ const COMPARE_ACTIONS = {
 /** Trabajos: the list, the ficha with its result, and the entry. */
 const OFFER_ACTIONS = {
   changePlace,
+  changeHome,
+  calcKm: () => workOutDistance(active(), { again: true }),
   openOffer: (b) => openOffer(b.dataset.id),
   closeFicha,
   newOffer: () => startEntry(),

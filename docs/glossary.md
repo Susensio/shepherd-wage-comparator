@@ -81,6 +81,8 @@ The pills may add «Contrato» («Contrato temporal») where the word alone woul
 | Leyes y fuentes | the page of the laws and their sources, an index and four folds (Lo que dice la ley, Cómo se hacen las cuentas, Dónde reclamar, Fuentes; «en «Leyes»» from a ficha opens Dónde reclamar), opened from the balance button of the app bar, as Ajustes and Cuenta (ADR-0030) | `data-panel=laws`, `openLawsPage` | pestaña de Leyes |
 | pueblo | the village of the job, shared (ADR-0028) | `terms.place` | localidad |
 | municipio, provincia | the council and province of the job, shared | `terms.municipality`, `terms.province` | |
+| Casa | the village the shepherd goes home to from this job, picked like «Pueblo»; private, kept on each job, a new one taking the latest (ADR-0038). Not the housing the ganadero gives, which is asked as «¿Pone casa el ganadero?» | `mine.home` | | domicilio, dirección |
+| Km a casa (solo ida) | kilometres from home to the job, one way; typed, or worked out «por carretera» from the two villages and said as «Aínsa → San Juan de Plan: 40 km por carretera». «Calcular» works it out over a typed figure | `mine.kmHome`, `mine.kmHomeByRoad`; `workOutDistance` | | distancia en línea recta |
 | coche propio | the shepherd drives their own car to the job: «Coche propio», «Sin coche propio» | `mine.car = 'own'` / `'noCar'` | tu coche, con mi coche |
 | Datos comunes | the figures shared by every offer, set in Ajustes (rent, meal prices, fuel, other income) | `cfg` | Tus datos |
 | rebaño: ovejas, cabras, vacas | the herd, as head counts per species | `terms.sheep`, `terms.goats`, `terms.cattle` | ganado |

@@ -86,6 +86,19 @@ export const DEF_MINE = {
 /** Own figures that cost nothing: no car (so no trips, km or fuel), no expenses, automatic IRPF. */
 const NEUTRAL_MINE = { ...DEF_MINE, car: 'noCar', commute: 'liveIn' };
 
+/**
+ * What keeps the road distance home from being asked (ADR-0038), or `''`: no home, a home or a job's village typed and
+ * not picked from the list, or both in the same village.
+ * @returns {'' | 'noHome' | 'homeUnpicked' | 'jobUnpicked' | 'sameVillage'}
+ */
+export function distanceGap({ terms, mine }) {
+  if (!mine.home.place.trim()) return 'noHome';
+  if (!mine.home.municipality) return 'homeUnpicked';
+  if (!terms.municipality) return 'jobUnpicked';
+  const same = mine.home.municipality === terms.municipality && mine.home.place === terms.place;
+  return same ? 'sameVillage' : '';
+}
+
 /** The offer judged on its terms alone: the same terms with neutral own figures. Works from `{ id, terms }`. Keeps the name. */
 export const termsOnly = (offer) => ({
   ...offer,
