@@ -221,6 +221,15 @@ export const MIN_WAGE = {
     url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-3815',
     ded: { max: 590.89, from: 17094, taper: 0.2 },
   },
+  // Read in the BOE text on 1 January 2027: RD 1013/2026 arts. 1, 3 and 4.1 (42,87 €/día · 1.286 €/mes); the deduction
+  // in RDL 38/2026 art. 5 (BOE-A-2026-24120)
+  2027: {
+    annual: 18004,
+    casual: 60.88,
+    decree: 'RD 1013/2026',
+    url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24189',
+    ded: { max: 1033.58, from: 18004, taper: 0.2 },
+  },
 };
 
 /**
