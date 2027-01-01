@@ -17,7 +17,7 @@ Weighed and discarded:
 
 - Each job keeps its own home village in `mine`, never in `terms`, so never shared. A new job starts with the home of the latest job that has one; changing it on a job changes only that job.
 - The distance is asked of FOSSGIS's OSRM server (routing.openstreetmap.de, OpenStreetMap data) with the two villages' coordinates and nothing else, once per pair of villages, only after the home is picked. The form says so beside the field, with the attribution its terms require.
-- The result fills `kmHome`, which stays editable. A figure typed by hand is never overwritten; «Calcular» asks again. Without network, or if the server fails, it is typed as before.
+- The result fills `kmHome`, which stays editable. A figure typed by hand is never overwritten; «Calcular» puts the figure by road back, from the browser's memory where the pair was already asked. Without network, or if the server fails, it is typed as before.
 - Coordinates come from GeoNames in a file of their own, fetched only when a distance is needed.
 
 ## Consequences
